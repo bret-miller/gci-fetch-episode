@@ -3,7 +3,7 @@
 Plugin Name:       GCI Fetch Episode
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information
-Version:           0.1
+Version:           0.2
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
@@ -49,6 +49,7 @@ function gci_fetch_local_episode() {
 				'mp3Link'=>get_field('mp3_link',$post),
 				'mp4Link'=>get_field('mp4_link',$post),
 				'teaser'=>get_field('teaser',$post),
+				'content'=>get_field('content',$post),
 				'transcript'=>$post->post_content,
 				];
 			$cats = get_the_terms($post,'media-categories');
