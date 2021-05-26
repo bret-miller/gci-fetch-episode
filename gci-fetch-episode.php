@@ -3,7 +3,7 @@
 Plugin Name:       GCI Fetch Episode
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information
-Version:           0.3
+Version:           0.3.1
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
@@ -200,27 +200,32 @@ class GCIFetchEpisode {
 	}
 	
 	function get_video_catabbr($videoID) {
-	if (gci_starts_with($videoID, 'SpOL')){
-		$catAbrv = 'SpOL';		
-	} else if (gci_starts_with($videoID, 'YI')) {
-		$catAbrv = 'YI';
-	} else if (gci_starts_with($videoID, 'DIM')) {
-		$catAbrv = 'DIM';
-	} else if (gci_starts_with($videoID, 'WFO')) {
-		$catAbrv = 'PastorVid';
-	} else if (gci_starts_with($videoID, 'REALTeams')) {
-		$catAbrv = 'REALTeams';
-	} else if (gci_starts_with($videoID, 'GCPod')) {
-		$catAbrv = 'GCPod';
-	} else if (gci_starts_with($videoID, 'GR')) {
-		$catAbrv = 'GReverb';
-	} else if (strpos($videoID, 'CHacks') === 0) {
-		$catAbrv = 'CHacks';
-	} else {
-		$catAbrv = 'MiscVid';
+		if ($this->starts_with($videoID, 'SpOL')){
+			$catAbrv = 'SpOL';		
+		} else if ($this->starts_with($videoID, 'YI')) {
+			$catAbrv = 'YI';
+		} else if ($this->starts_with($videoID, 'DIM')) {
+			$catAbrv = 'DIM';
+		} else if ($this->starts_with($videoID, 'WFO')) {
+			$catAbrv = 'PastorVid';
+		} else if ($this->starts_with($videoID, 'REALTeams')) {
+			$catAbrv = 'REALTeams';
+		} else if ($this->starts_with($videoID, 'GCPod')) {
+			$catAbrv = 'GCPod';
+		} else if ($this->starts_with($videoID, 'GR')) {
+			$catAbrv = 'GReverb';
+		} else if (strpos($videoID, 'CHacks') === 0) {
+			$catAbrv = 'CHacks';
+		} else {
+			$catAbrv = 'MiscVid';
+		}
+		return $catAbrv;
 	}
-	return $catAbrv;
-}
+
+	function starts_with($string,$start) {
+		$regex='/^'.$start.'/i';
+		return preg_match($regex,$string);
+	}
 
 }
 ?>
