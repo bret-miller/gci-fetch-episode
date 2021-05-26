@@ -3,7 +3,8 @@
 Plugin Name:       GCI Fetch Episode
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information
-Version:           0.3.1
+Version:           0.3.2
+Tested up to:      5.7.2
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
@@ -24,6 +25,7 @@ function gci_fetch_postid($post) {
 add_action('wp_ajax_fetchlocalepisode', 'gci_fetch_local_episode');
 add_action('wp_ajax_nopriv_fetchlocalepisode', 'gci_fetch_local_episode');
 function gci_fetch_local_episode() {
+	$gf = new GCIFetchEpisode();
 	header('Content-Type: text/json');
 	$id=false;
 	if (array_key_exists('id',$_REQUEST)) {
@@ -31,7 +33,7 @@ function gci_fetch_local_episode() {
 	}
 	if ($id) {
 		//$post = get_post($id);
-		$post = gci_fetch_get_post($id);
+		$post = $gf->get_post($id);
 		if ($post->error) {
 			$retobj=['success'=>0,'error'=>$post-error];
 			$post=false;
@@ -43,7 +45,7 @@ function gci_fetch_local_episode() {
 				'id'=>$post->ID,
 				'url'=>get_the_permalink($post),
 				'title'=>$post->post_title,
-				'fileCat'=>gci_get_video_catabbr($fileid),
+				'fileCat'=>$gf->get_video_catabbr($fileid),
 				'fileID'=>$fileid,
 				'youtubeID'=>get_field('youtube_id',$post),
 				'mp3Link'=>get_field('mp3_link',$post),
@@ -119,32 +121,8 @@ function gci_fetch_remote_episode() {
 	wp_die();
 }
 
-
 // ================================================================================
-// Get a post object from id whether published or not
-function gci_fetch_get_post($id) {
-	$qp = [
-		'post_status'=>array('publish','future','pending','draft'),
-		'posts_per_page'=>1,
-		'post_type'=>'any',
-		'p'=>$id
-	];
-	$wq = new WP_Query($qp);
-	//print_r($wq->query_vars);
-	if ($wq->found_posts > 0) {
-		$post = $wq->posts[0];
-	} else {
-		$post = new stdclass();
-		$post->error = print_r($wq->query,true);
-	}
-	return $post;
-}
-
-
-
-
-// ================================================================================
-// Class Function to Return JSON object of a remote video/audio/podcast episode
+// Class to contain GCI fetch functions 
 
 class GCIFetchEpisode {	
 
@@ -152,6 +130,8 @@ class GCIFetchEpisode {
 		// anything on init goes here
 	}
 	
+	// ================================================================================
+	// Return JSON object of a remote video/audio/podcast episode
 	function fetch_remote_episode($site,$id) {
 		$sitearr=[
 			'gci'=>'https://www.gci.org',
@@ -198,7 +178,29 @@ class GCIFetchEpisode {
 		}
 		return (array)$retobj;
 	}
+
+	// ================================================================================
+	// Get a post object from id whether published or not
+	function get_post($id) {
+		$qp = [
+			'post_status'=>array('publish','future','pending','draft'),
+			'posts_per_page'=>1,
+			'post_type'=>'any',
+			'p'=>$id
+		];
+		$wq = new WP_Query($qp);
+		//print_r($wq->query_vars);
+		if ($wq->found_posts > 0) {
+			$post = $wq->posts[0];
+		} else {
+			$post = new stdclass();
+			$post->error = print_r($wq->query,true);
+		}
+		return $post;
+	}
 	
+	// ================================================================================
+	// Get folder for video category from file ID
 	function get_video_catabbr($videoID) {
 		if ($this->starts_with($videoID, 'SpOL')){
 			$catAbrv = 'SpOL';		
@@ -222,6 +224,8 @@ class GCIFetchEpisode {
 		return $catAbrv;
 	}
 
+	// ================================================================================
+	// Test if text starts with string
 	function starts_with($string,$start) {
 		$regex='/^'.$start.'/i';
 		return preg_match($regex,$string);
