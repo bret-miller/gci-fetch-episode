@@ -3,8 +3,8 @@
 Plugin Name:       GCI Fetch Episode
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information
-Version:           0.3.2
-Tested up to:      5.7.2
+Version:           0.4.0
+Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
@@ -39,37 +39,7 @@ function gci_fetch_local_episode() {
 			$post=false;
 		}
 		if ($post) {
-			$fileid=get_field('video_id',$post);
-			$retobj=[
-				'success'=>'1',
-				'id'=>$post->ID,
-				'url'=>get_the_permalink($post),
-				'title'=>$post->post_title,
-				'fileCat'=>$gf->get_video_catabbr($fileid),
-				'fileID'=>$fileid,
-				'youtubeID'=>get_field('youtube_id',$post),
-				'mp3Link'=>get_field('mp3_link',$post),
-				'mp4Link'=>get_field('mp4_link',$post),
-				'teaser'=>get_field('teaser',$post),
-				'content'=>get_field('content',$post),
-				'transcript'=>$post->post_content,
-				];
-			$cats = get_the_terms($post,'media-categories');
-			$c = 0;
-			foreach ( $cats as $cat ) {
-				$c++;
-				if ($c == 1) {
-					$retobj['catslug']=$cat->slug;
-					$retobj['catname']=$cat->name;
-					$retobj['rssurl'] = get_field('feedburner_url',$cat);
-					$retobj['appleurl'] = get_field('apple_podcast_url',$cat);
-					$retobj['playurl'] = get_field('google_play_url',$cat);
-					$retobj['googleurl'] = get_field('google_podcast_url',$cat);
-					$retobj['spotify'] = get_field('spotify_url',$cat);
-					$retobj['sticher'] = get_field('stitcher_url',$cat);
-					$retobj['podaddict'] = get_field('podcast_addict_url',$cat);
-				}
-			}
+			$gf->get_video_array($post);
 		} elseif (!$retobj) {
 			$retobj=[
 				'success'=>'0',
@@ -200,6 +170,73 @@ class GCIFetchEpisode {
 	}
 	
 	// ================================================================================
+	// Get video array
+	function get_video_array($post) {
+		if ($post) {
+			$fileid=get_field('video_id',$post);
+			$retobj=[
+				'success' => '1',
+				'id' => $post->ID,
+				'url' => get_the_permalink($post),
+				'title' => $post->post_title,
+				'fileCat' => $this->get_video_catabbr($fileid),
+				'fileID' => $fileid,
+				'youtubeID' => get_field('youtube_id',$post),
+				'isVideo' => get_field('video',$post),
+				'isAudio' => get_field('audio',$post),
+				'widescreen' => get_field('widescreen',$post),
+				'mp3Link' => get_field('mp3_link',$post),
+				'mp4Link' => get_field('mp4_link',$post),
+				'$mp4LoRes' => get_field('mp4_lores_link',$post),
+				'wmvVodLink' => get_field('wmv_vodcast_link',$post),
+				'wmvHRLink' => get_field('wmv_hi_res_link',$post),
+				'isoLink' => get_field('iso_dvd_image_link',$post),
+				'teaser' => get_field('teaser',$post),
+				'videoimg' => false,
+				'content' => get_field('content',$post),
+				'transcript' => $post->post_content,
+				];
+			if ($retobj['youtubeID']){
+				$retobj['downloadYouTube']='https://www.youtube.com/watch?v=' . $retobj['youtubeID'];
+			} else {
+				$retobj['downloadYouTube'] = '';
+			}
+			$videoimg = get_field('image',$post);
+			if ($videoimg) {
+				$retobj['videoimg'] = $videoimg['url'];
+			}
+			$cats = get_the_terms($post,'media-categories');
+			$c = 0;
+			foreach ( $cats as $cat ) {
+				$c++;
+				if ($c == 1) {
+					$retobj['catslug']=$cat->slug;
+					$retobj['catname']=$cat->name;
+					$retobj['rssurl'] = get_field('feedburner_url',$cat);
+					$retobj['appleurl'] = get_field('apple_podcast_url',$cat);
+					$retobj['playurl'] = get_field('google_play_url',$cat);
+					$retobj['googleurl'] = get_field('google_podcast_url',$cat);
+					$retobj['spotify'] = get_field('spotify_url',$cat);
+					$retobj['sticher'] = get_field('stitcher_url',$cat);
+					$retobj['podaddict'] = get_field('podcast_addict_url',$cat);
+				}
+			}
+		} else {
+			$retobj=[
+				'success'=>'0',
+				'error'=>'Missing post parameter.'
+				];
+		}
+		/* Debug code
+		echo "\n\n<!-- ====================================================================================================\n";
+		echo "Video array:\n";
+		print_r($retobj);
+		echo "\n ==================================================================================================== -->\n";
+		// */
+		return $retobj;
+	}
+	
+	// ================================================================================
 	// Get folder for video category from file ID
 	function get_video_catabbr($videoID) {
 		if ($this->starts_with($videoID, 'SpOL')){
@@ -231,5 +268,257 @@ class GCIFetchEpisode {
 		return preg_match($regex,$string);
 	}
 
+}
+
+
+// ================================================================================
+// Class to contain GCI video rendering functions 
+
+class GCIVideo {
+	public GCIFetchEpisode $ep;
+	public $vp;
+	public $vid;
+	private $invidblock;
+
+	function __construct() {
+		$this->ep = new GCIFetchEpisode();
+		$this->vp = false;
+		$this->vid = [];
+		$this->invidblock = false;
+		wp_enqueue_script('jquery-ui-core','',array('jquery'));
+		wp_enqueue_script('jquery-ui-dialog','',array('jquery-ui-core'));
+		wp_enqueue_style('jquery-ui-smoothness','https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.min.css');
+		wp_enqueue_script('gci-single-videos',plugin_dir_url( __FILE__ ).'js/gci-video-handlers.js',array('jquery'),NULL,true);
+	}
+	
+	// Load video array from post ID or WP_POST object
+	function load_video($postOrId) {
+		if (gettype($postOrId)=='integer') {
+			$this->vp = $this->ep->get_post($postOrId);
+		} else {
+			$this->vp = $postOrId;
+		}
+		if ($this->vp) {
+			$this->vid = $this->ep->get_video_array($this->vp);
+			if ($this->vid['success'] == 0) {
+				$this->vid=[];
+			}
+		} else {
+			$this->vid=[];
+		}
+	}
+	
+	// Build rendered video block from list of parts:
+	// titleh1,titleh2,teaser,player,links,content,printtranscript,modaltranscript
+	function get_rendered_video_block(string $partlist="titleh1,titleh2,teaser,player,links,content,printtranscript,modaltranscript") {
+		$rend = "\n"; //start with newline
+		$myparts = explode(",",$partlist);
+		foreach ($myparts as $part) {
+			if ($part=="titleh1") {
+				$rend .= $this->end_video_block();
+				if ($this->vid['title']) {
+					$rend .= '<div class="vidtitle"><h1>'.$this->vid['title']."</h1></div>\n";
+				}
+			} elseif ($part=="titleh2") {
+				$rend .= $this->end_video_block();
+				if ($this->vid['title']) {
+					$rend .= '<div class="vidtitle"><h2>'.$this->vid['title']."</h2></div>\n";
+				}
+			} elseif ($part=="teaser") {
+				$rend .= $this->end_video_block();
+				if ($this->vid['teaser']) {
+					$rend .= '<div class="video content teaser">'."\n";
+					$rend .= $this->vid['teaser']."\n";
+					$rend .= "</div><!-- end .video.content.teaser -->\n";
+				}
+			} elseif ($part=="player") {
+				if (!$this->invidblock) {
+					$rend .= '<div class="media-content">';
+					$this->invidblock = true;
+				}
+				$rend .= '<div class="video-embed">';
+				if ($this->vid['isVideo']) {
+					if ($this->vid['youtubeID']) {
+						if (wp_is_mobile()) {
+							$rend .= '<div class="vidframe"><iframe width="972" height="547" src="https://www.youtube.com/embed/' . $this->vid['youtubeID'] . '?autoplay=0&rel=0" frameborder="0" allowfullscreen></iframe></div>'."\n";
+						} else {
+							$rend .= '<div class="vidframe"><video class="mejs__player" width="972" height="547" controls="controls" preload="none" data-mejsoptions=\'{"youtube":{"rel":0,"autoplay":0}}\' >'."\n".'<source type="video/youtube" src="https://www.youtube.com/watch?v=' . $this->vid['youtubeID'] . '" />'."\n".'</video></div>'."\n";
+						}
+					} else {
+						$videoToPlay = $this->selectFile($this->vid['fileCat'] . '/' . $this->vid['fileID']);
+						if ($videoToPlay){
+							$videoShortcode = '[video src="https://cloud.gci.org/dl/player/' . $videoToPlay . '" autoplay=0]';
+							$rend .= '<div class="vidframe">';
+							$rend .= do_shortcode($videoShortcode);
+							$rend .= "</div>\n";
+						} else {
+							$rend .= "<p>Video unavailable (no file to play).</p>\n";
+						}
+					}
+				} else {
+					$rend .= "<p>Video unavailable (video not checked).</p>\n";
+				}
+				$rend .= "</div><!-- .video-embed -->\n";
+				if ($this->vid['isAudio']) {
+					$rend .= '<div class="audio-embed">';
+						$audioShortcode = '[audio src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3" autoplay=0]';
+						$rend .= "\n<!-- audioShortcode: ".$audioShortcode." -->\n";
+						$rend .= do_shortcode($audioShortcode);
+					$rend .= "</div><!-- .audio-embed -->\n";
+				}
+			} elseif ($part=="links") {
+						$rend .= '<div class="links">'."\n";
+							if (($this->vid['isVideo']) && ($this->vid['isAudio'])) { // watch & listen links only if there are both
+								if ($this->vid['isVideo']) {
+									$rend .= '<div class="link watch"><a href="javascript:;">Watch</a></div>'."\n";
+								}
+								
+								if ($this->vid['isAudio']) {
+									$rend .= '<div class="link listen"><a href="javascript:;">Listen</a></div>'."\n";
+								}
+							}
+							$downloadMP3File = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.mp3';
+							$downloadMP4File = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.mp4';
+							$downloadMP4LoRes= 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'-LR.mp4';
+							$vidSize = '-480';
+							$vidSize2 = '-640';
+							$w = '';
+							if ($this->vid['widescreen']) {
+								$vidSize = '-480W';
+								$vidSize2 = '-854W';
+								$w = 'W';
+							}
+							$downloadWMVFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].$vidSize.'.wmv';
+							$downloadWMVHDFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].$vidSize2.'.wmv';
+							$downloadISOFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.iso';
+	
+							if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']) {
+								$rend .= '<div class="link options">Download Options<div></div>'."\n";
+								$rend .= "<ul>\n";
+									if ($this->vid['mp3Link']) {
+										$rend .= '<li><div><a href="'.$downloadMP3File.'"><i class="fas fa-file-audio"></i></a> <a href="'.$downloadMP3File.'">Download Audio</a></div></li>'."\n";
+									}
+									if ($this->vid['mp4Link']) {
+										$rend .= '<li><div><a href="'.$downloadMP4File.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4File.'">Download Video</a></div></li>'."\n";
+									}
+									if ($this->vid['mp4LoRes']) {
+										$rend .= '<li><div><a href="'.$downloadMP4LoRes.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4LoRes.'">Low Res Video</a></div></li>'."\n";
+									}
+									if ($this->vid['wmvVodLink']) {
+										$rend .= '<li><a href="'.$downloadWMVFile.'">WMV - Vodcast</a></li>'."\n";
+									}
+									if ($this->vid['wmvHRLink']) {
+										$rend .= '<li><a href="'.$downloadWMVHDFile.'">WMV - High Resolution</a></li>'."\n";
+									}
+									if ($this->vid['isoLink']) {
+										$rend .= '<li><a href="'.$downloadISOFile.'">ISO - DVD Image</a></li>'."\n";
+									}
+									if ($this->vid['videoimg']) {
+										$rend .= '<li><div><a href="'.$this->vid['videoimg'].'"><i class="fas fa-file-image"></i></a> <a href="'.$this->vid['videoimg'].'">Thumbnail</a></div></li>'."\n";
+									}
+									if ($this->vid['downloadYouTube']) {
+										$rend .= '<li><div><a href="'.$this->vid['downloadYouTube'].'" target="_blank"><i class="fab fa-youtube-square"></i></a> <a href="'.$this->vid['downloadYouTube'].'" target="_blank">Watch on YouTube</a></div></li>'."\n";
+									}
+									if ($this->vid['rssurl']) {
+										$rend .= '<li><div><a href="'.$this->vid['rssurl'].'"><i class="fas fa-rss"></i></a> ';
+										$rend .= '<a href="'.$this->vid['rssurl'].'">RSS Feed</a></div></li>'."\n";
+									}
+									if ($this->vid['appleurl']) {
+										$rend .= '<li><div><a href="'.$appleurl.'"><i class="fas fa-podcast"></i></a> ';
+										$rend .= '<a href="'.$appleurl.'">Apple Podcast</a></div></li>'."\n";
+									}
+									if ($this->vid['playurl']) {
+										$rend .= '<li><div><a href="'.$this->vid['playurl'].'"><img src="'.$this->getImageUri('google-play.png').'" style="width:15px;height:15px;" alt="Google Podcast link"></a>';
+										$rend .= '<a href="'.$this->vid['playurl'].'">Google Play</a></div></li>'."\n";
+									}
+									if ($this->vid['googleurl']) {
+										$rend .= '<li><div><a href="'.$this->vid['googleurl'].'"><img src="'.$this->getImageUri('google-podcast.png').'" style="width:15px;height:15px;" alt="Google Podcast link"></a>';
+										$rend .= '<a href="'.$this->vid['googleurl'].'">Google Podcast</a></div></li>'."\n";
+									}
+									if ($this->vid['spotify']) {
+										$rend .= '<li><div><a href="'.$this->vid['spotify'].'"><img src="'.$this->getImageUri('spotify.png').'" style="width:15px;height:15px;" alt="Spotify link"></a>';
+										$rend .= '<a href="'.$this->vid['spotify'].'">Spotify</a></div></li>'."\n";
+									}
+									if ($this->vid['sticher']) {
+										$rend .= '<li><div><a href="'.$this->vid['sticher'].'"><img src="'.$this->getImageUri('stitcher.png').'" style="width:15px;height:15px;" alt="Stitcher link"></a>';
+										$rend .= '<a href="'.$this->vid['sticher'].'">Stitcher</a></div></li>'."\n";
+									}
+									if ($this->vid['podaddict']) {
+										$rend .= '<li><div><a href="'.$this->vid['podaddict'].'"><img src="'.$this->getImageUri('podcast-addict.webp').'" style="width:15px;height:15px;" alt="Spotify link"></a>';
+										$rend .= '<a href="'.$this->vid['podaddict'].'">Podcast Addict</a></div></li>'."\n";
+									}
+								$rend .= '</ul>'."\n";
+								$rend .= '</div><!-- .link.options -->'."\n";
+							}
+							if ($this->vid['transcript']) {
+								$rend .= '<div class="link transcript">Program Transcript +</div>'."\n";
+							}
+						$rend .= "</div><!-- .links -->\n";
+			} elseif ($part=="content") {
+				$rend .= $this->end_video_block();
+				if ($this->vid['content']) {
+					$rend .= '<div class="video content">'."\n";
+					$rend .= $this->vid['content']."\n";
+					$rend .= "</div><!-- end .video.content -->\n";
+				}
+			} elseif ($part=="printtranscript") {
+				$rend .= $this->end_video_block();
+				if ($this->vid['transcript']) {
+					$rend .= '<div class="printonly transcript">'."\n";
+					$rend .= '<div class="inner">'."\n";
+					$rend .= '<div class="pad">'."\n";
+					$rend .= '<header><h1>Program Transcript</h1><hr /></header>'."\n";
+					$rend .= '<div class="content">'.$this->vid['transcript'].'</div><!--end .content-->'."\n";
+					$rend .= '</div><!--end .pad-->'."\n";
+					$rend .= '</div><!--end .inner-->'."\n";
+					$rend .= '</div><!--end .printonly.transcript-->'."\n";
+				}
+			} elseif ($part=="modaltranscript") {
+				$rend .= $this->end_video_block();
+				if ($this->vid['transcript']) {
+					$rend .= '<div class="modal video transcript">'."\n";
+					$rend .= '<div class="inner">'."\n";
+					$rend .= '<div class="pad">'."\n";
+					$rend .= '<div class="close-btn trans"></div>'."\n";
+					$rend .= '<header><h1>Program Transcript</h1><hr /></header>'."\n";
+					$rend .= '<div class="content">'.$this->vid['transcript'].'</div><!--end .content-->'."\n";
+					$rend .= '</div><!--end .pad-->'."\n";
+					$rend .= '</div><!--end .inner-->'."\n";
+					$rend .= '</div><!--end .modal.video.transcript-->'."\n";
+				}
+			} 
+		}
+		$rend .= "\n";
+		return $rend;
+	}
+	
+	// End the video block (next section is not in the block)
+	function end_video_block() {
+		$rend = "";
+		if ($this->invidblock) {
+			$rend = "</div><!-- .video-content -->\n";
+		}
+		return $rend;
+	}
+
+	// Get the file URL for the player
+	function selectFile($program) {
+		$file = FALSE;
+		$url = esc_url('https://cloud.gci.org/_lib/GetProgramFileInfo.php?program='.$program);
+		$body = file_get_contents($url);
+		if ($body) {
+			$pinfo=(array)json_decode($body);
+			if (array_key_exists('file',$pinfo)) {
+				$file=$pinfo['file'];
+			}
+		}
+		return $file;
+	}
+
+	// Get the URI for an image
+	function getImageUri($image) {
+		$uri = plugin_dir_url( __FILE__ )."images/".$image;
+		return $uri;
+	}
 }
 ?>
