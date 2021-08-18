@@ -3,7 +3,7 @@
 Plugin Name:       GCI Fetch Episode
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information
-Version:           0.4.0
+Version:           0.4.1
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -347,7 +347,7 @@ class GCIVideo {
 					} else {
 						$videoToPlay = $this->selectFile($this->vid['fileCat'] . '/' . $this->vid['fileID']);
 						if ($videoToPlay){
-							$videoShortcode = '[video src="https://cloud.gci.org/dl/player/' . $videoToPlay . '" autoplay=0]';
+							$videoShortcode = '[video src="https://cloud.gci.org/dl/player/' . $videoToPlay . '" autoplay=0 width=972 height=547]';
 							$rend .= '<div class="vidframe">';
 							$rend .= do_shortcode($videoShortcode);
 							$rend .= "</div>\n";
