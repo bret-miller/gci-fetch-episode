@@ -3,7 +3,7 @@
 Plugin Name:       GCI Fetch Episode
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information
-Version:           0.4.1
+Version:           0.4.2
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -191,6 +191,7 @@ class GCIFetchEpisode {
 				'wmvVodLink' => get_field('wmv_vodcast_link',$post),
 				'wmvHRLink' => get_field('wmv_hi_res_link',$post),
 				'isoLink' => get_field('iso_dvd_image_link',$post),
+				'intro' => get_field('intro',$post),
 				'teaser' => get_field('teaser',$post),
 				'videoimg' => false,
 				'content' => get_field('content',$post),
@@ -288,7 +289,7 @@ class GCIVideo {
 		wp_enqueue_script('jquery-ui-core','',array('jquery'));
 		wp_enqueue_script('jquery-ui-dialog','',array('jquery-ui-core'));
 		wp_enqueue_style('jquery-ui-smoothness','https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.min.css');
-		wp_enqueue_script('gci-single-videos',plugin_dir_url( __FILE__ ).'js/gci-video-handlers.js',array('jquery'),NULL,true);
+		wp_enqueue_script('gci-video-handlers',plugin_dir_url( __FILE__ ).'js/gci-video-handlers.js',array('jquery'),NULL,true);
 	}
 	
 	// Load video array from post ID or WP_POST object
@@ -309,8 +310,8 @@ class GCIVideo {
 	}
 	
 	// Build rendered video block from list of parts:
-	// titleh1,titleh2,teaser,player,links,content,printtranscript,modaltranscript
-	function get_rendered_video_block(string $partlist="titleh1,titleh2,teaser,player,links,content,printtranscript,modaltranscript") {
+	// titleh1,titleh2,intro,player,links,teaser,content,printtranscript,modaltranscript
+	function get_rendered_video_block(string $partlist="titleh1,intro,player,links,teaser,content,printtranscript,modaltranscript") {
 		$rend = "\n"; //start with newline
 		$myparts = explode(",",$partlist);
 		foreach ($myparts as $part) {
@@ -324,12 +325,12 @@ class GCIVideo {
 				if ($this->vid['title']) {
 					$rend .= '<div class="vidtitle"><h2>'.$this->vid['title']."</h2></div>\n";
 				}
-			} elseif ($part=="teaser") {
+			} elseif ($part=="intro") {
 				$rend .= $this->end_video_block();
-				if ($this->vid['teaser']) {
-					$rend .= '<div class="video content teaser">'."\n";
-					$rend .= $this->vid['teaser']."\n";
-					$rend .= "</div><!-- end .video.content.teaser -->\n";
+				if ($this->vid['intro']) {
+					$rend .= '<div class="video content teaser intro">'."\n";
+					$rend .= $this->vid['intro']."\n";
+					$rend .= "</div><!-- end .video.content.teaser.intro -->\n";
 				}
 			} elseif ($part=="player") {
 				if (!$this->invidblock) {
@@ -454,6 +455,13 @@ class GCIVideo {
 								$rend .= '<div class="link transcript">Program Transcript +</div>'."\n";
 							}
 						$rend .= "</div><!-- .links -->\n";
+			} elseif ($part=="teaser") {
+				$rend .= $this->end_video_block();
+				if ($this->vid['teaser']) {
+					$rend .= '<div class="video content teaser">'."\n";
+					$rend .= $this->vid['teaser']."\n";
+					$rend .= "</div><!-- end .video.content.teaser -->\n";
+				}
 			} elseif ($part=="content") {
 				$rend .= $this->end_video_block();
 				if ($this->vid['content']) {

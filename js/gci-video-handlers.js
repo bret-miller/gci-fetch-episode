@@ -27,7 +27,14 @@ $(document).ready(function() {
 		$('.video-embed').hide();
 		$('.audio-embed').show();
 	} else {
-		$('.media-content .audio-embed').hide();
+		var vel = $('.video-embed').html();
+		var ael = $('.audio-embed').html();
+		if ((!vel.match('<div.*')) && (ael.match('<!-- audioShortcode.*'))) {
+			$('.video-embed').hide();
+			$('.audio-embed').show();
+		} else {
+			$('.media-content .audio-embed').hide();
+		}
 	}
 	$('.media-content .link.watch').click(function() {
 		if (!$('.video-embed').is(':visible')) {
@@ -66,7 +73,7 @@ $(document).ready(function() {
 	var linkpos = $('.media-content .link.options').offset().top;
 	var linkheight = $('.media-content .link.options ul').height();
 	var contheight = linkpos-mediapos+linkheight;
-	$('.media-content').parent().css('min-height',contheight+'px');
+	$('.media-content').parent().parent().css('min-height',contheight+'px');
 	
 	$('.media-content .link.transcript').click(function() {
 		$('.modal-bg').show();
