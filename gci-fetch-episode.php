@@ -3,7 +3,7 @@
 Plugin Name:       GCI Fetch Episode
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information
-Version:           0.4.2
+Version:           0.4.3
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -353,18 +353,21 @@ class GCIVideo {
 							$rend .= do_shortcode($videoShortcode);
 							$rend .= "</div>\n";
 						} else {
-							$rend .= "<p>Video unavailable (no file to play).</p>\n";
+							$rend .= "<p>Video unavailable (no file to play).</p>"."\n";
 						}
 					}
 				} else {
-					$rend .= "<p>Video unavailable (video not checked).</p>\n";
+					$rend .= "<p>Video unavailable (video not checked).</p>"."\n";
 				}
 				$rend .= "</div><!-- .video-embed -->\n";
 				if ($this->vid['isAudio']) {
-					$rend .= '<div class="audio-embed">';
-						$audioShortcode = '[audio src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3" autoplay=0]';
-						$rend .= "\n<!-- audioShortcode: ".$audioShortcode." -->\n";
-						$rend .= do_shortcode($audioShortcode);
+					$rend .= '<div class="audio-embed">'."\n";
+					//$audioShortcode = '[audio src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3" autoplay=0]';
+					//$rend .= "<!-- audioShortcode: ".$audioShortcode." -->\n";
+					//$rend .= do_shortcode($audioShortcode)."\n";
+					$rend .= '<audio preload="none" style="width: 100%;" controls="controls">'."\n";
+					$rend .= '<source type="audio/mpeg" src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3">'."\n";
+					$rend .= "</audio>\n";
 					$rend .= "</div><!-- .audio-embed -->\n";
 				}
 			} elseif ($part=="links") {
@@ -394,7 +397,7 @@ class GCIVideo {
 							$downloadISOFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.iso';
 	
 							if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']) {
-								$rend .= '<div class="link options">Download Options<div></div>'."\n";
+								$rend .= '<div class="link options">Download/Subscribe<div></div>'."\n";
 								$rend .= "<ul>\n";
 									if ($this->vid['mp3Link']) {
 										$rend .= '<li><div><a href="'.$downloadMP3File.'"><i class="fas fa-file-audio"></i></a> <a href="'.$downloadMP3File.'">Download Audio</a></div></li>'."\n";

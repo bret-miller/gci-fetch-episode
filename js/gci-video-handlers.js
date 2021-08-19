@@ -29,7 +29,9 @@ $(document).ready(function() {
 	} else {
 		var vel = $('.video-embed').html();
 		var ael = $('.audio-embed').html();
-		if ((!vel.match('<div.*')) && (ael.match('<!-- audioShortcode.*'))) {
+		if (!vel) { vel = ''; }
+		if (!ael) { ael = ''; }
+		if ((!vel.match('<div.*')) && (ael.match('<audio.*'))) {
 			$('.video-embed').hide();
 			$('.audio-embed').show();
 		} else {
