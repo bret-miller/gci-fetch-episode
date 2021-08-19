@@ -3,7 +3,7 @@
 Plugin Name:       GCI Fetch Episode
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information
-Version:           0.4.3
+Version:           0.4.4
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -34,12 +34,13 @@ function gci_fetch_local_episode() {
 	if ($id) {
 		//$post = get_post($id);
 		$post = $gf->get_post($id);
+		//print_r($post);
 		if ($post->error) {
 			$retobj=['success'=>0,'error'=>$post-error];
 			$post=false;
 		}
 		if ($post) {
-			$gf->get_video_array($post);
+			$retobj=$gf->get_video_array($post);
 		} elseif (!$retobj) {
 			$retobj=[
 				'success'=>'0',
@@ -144,6 +145,10 @@ class GCIFetchEpisode {
 			//echo 'Response code '.curl_getinfo($ch,CURLINFO_RESPONSE_CODE)."\n";
 			//echo 'Error: '.curl_errno($ch)."\n";
 			//echo curl_error($ch)."\n";
+			//$retobj['url']=$url;
+			//$retobj['curlcode']=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
+			//$retobj['curlerrn']=curl_errno($ch);
+			//$retobj['curlerrm']=curl_error($ch);
 			curl_close($ch);
 		}
 		return (array)$retobj;
