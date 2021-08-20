@@ -1,9 +1,9 @@
 <?php
 /*
-Plugin Name:       GCI Fetch Episode
+Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
-Description:       Fetch audio/video/podcast episode and channel information
-Version:           0.4.4
+Description:       Fetch audio/video/podcast episode and channel information; render video player content
+Version:           0.4.5
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -314,6 +314,14 @@ class GCIVideo {
 		}
 	}
 	
+	// Fetch video array from another site
+	function fetch_video($site,$id) {
+		$this->vid = $this->ep->fetch_remote_episode($site,$id);
+		if ($this->vid['success'] == 0) {
+			$this->vid=[];
+		}
+	}
+	
 	// Build rendered video block from list of parts:
 	// titleh1,titleh2,intro,player,links,teaser,content,printtranscript,modaltranscript
 	function get_rendered_video_block(string $partlist="titleh1,intro,player,links,teaser,content,printtranscript,modaltranscript") {
@@ -370,7 +378,7 @@ class GCIVideo {
 					//$audioShortcode = '[audio src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3" autoplay=0]';
 					//$rend .= "<!-- audioShortcode: ".$audioShortcode." -->\n";
 					//$rend .= do_shortcode($audioShortcode)."\n";
-					$rend .= '<audio preload="none" style="width: 100%;" controls="controls">'."\n";
+					$rend .= '<audio class="mejs__player" preload="none" style="width: 100%;" controls="controls">'."\n";
 					$rend .= '<source type="audio/mpeg" src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3">'."\n";
 					$rend .= "</audio>\n";
 					$rend .= "</div><!-- .audio-embed -->\n";
