@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           0.4.5
+Version:           0.4.6
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -284,16 +284,21 @@ class GCIVideo {
 	public GCIFetchEpisode $ep;
 	public $vp;
 	public $vid;
+	private $playerww;
+	private $playerhh;
 	private $invidblock;
 
 	function __construct() {
 		$this->ep = new GCIFetchEpisode();
 		$this->vp = false;
 		$this->vid = [];
+		$this->playerww=972;
+		$this->playerhh=547;
 		$this->invidblock = false;
 		wp_enqueue_script('jquery-ui-core','',array('jquery'));
 		wp_enqueue_script('jquery-ui-dialog','',array('jquery-ui-core'));
 		wp_enqueue_style('jquery-ui-smoothness','https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.min.css');
+		wp_enqueue_script( 'wp-mediaelement',NULL,NULL,NULL,true );
 		wp_enqueue_script('gci-video-handlers',plugin_dir_url( __FILE__ ).'js/gci-video-handlers.js',array('jquery'),NULL,true);
 	}
 	
@@ -322,8 +327,14 @@ class GCIVideo {
 		}
 	}
 	
+	// Set player size, default is 972 x 547
+	function player_size($ww,$hh) {
+		$this->playerww=$ww;
+		$this->playerhh=$hh;
+	}
+	
 	// Build rendered video block from list of parts:
-	// titleh1,titleh2,intro,player,links,teaser,content,printtranscript,modaltranscript
+	// titleh1,titleh2,intro,player,playlink,links,teaser,textlink,content,printtranscript,modaltranscript
 	function get_rendered_video_block(string $partlist="titleh1,intro,player,links,teaser,content,printtranscript,modaltranscript") {
 		$rend = "\n"; //start with newline
 		$myparts = explode(",",$partlist);
@@ -345,7 +356,7 @@ class GCIVideo {
 					$rend .= $this->vid['intro']."\n";
 					$rend .= "</div><!-- end .video.content.teaser.intro -->\n";
 				}
-			} elseif ($part=="player") {
+			} elseif (($part=="player")||($part=='playlink')) {
 				if (!$this->invidblock) {
 					$rend .= '<div class="media-content">';
 					$this->invidblock = true;
@@ -353,18 +364,24 @@ class GCIVideo {
 				$rend .= '<div class="video-embed">';
 				if ($this->vid['isVideo']) {
 					if ($this->vid['youtubeID']) {
-						if (wp_is_mobile()) {
-							$rend .= '<div class="vidframe"><iframe width="972" height="547" src="https://www.youtube.com/embed/' . $this->vid['youtubeID'] . '?autoplay=0&rel=0" frameborder="0" allowfullscreen></iframe></div>'."\n";
+						if ($part=='playlink') {
+							$rend.='<div class="vidlink"><p>Watch video on YouTube: <a href="'.$this->vid['downloadYouTube'].'">'.$this->vid['downloadYouTube']."</a></p></div>\n";
+						} elseif (wp_is_mobile()) {
+							$rend .= '<div class="vidframe"><iframe width="'.$this->playerww.'" height="'.$this->playerhh.'" src="https://www.youtube.com/embed/' . $this->vid['youtubeID'] . '?autoplay=0&rel=0" frameborder="0" allowfullscreen></iframe></div>'."\n";
 						} else {
-							$rend .= '<div class="vidframe"><video class="mejs__player" width="972" height="547" controls="controls" preload="none" data-mejsoptions=\'{"youtube":{"rel":0,"autoplay":0}}\' >'."\n".'<source type="video/youtube" src="https://www.youtube.com/watch?v=' . $this->vid['youtubeID'] . '" />'."\n".'</video></div>'."\n";
+							$rend .= '<div class="vidframe"><video class="mejs__player" width="'.$this->playerww.'" height="'.$this->playerhh.'" controls="controls" preload="none" data-mejsoptions=\'{"youtube":{"rel":0,"autoplay":0}}\' >'."\n".'<source type="video/youtube" src="https://www.youtube.com/watch?v=' . $this->vid['youtubeID'] . '" />'."\n".'</video></div>'."\n";
 						}
 					} else {
 						$videoToPlay = $this->selectFile($this->vid['fileCat'] . '/' . $this->vid['fileID']);
 						if ($videoToPlay){
-							$videoShortcode = '[video src="https://cloud.gci.org/dl/player/' . $videoToPlay . '" autoplay=0 width=972 height=547]';
-							$rend .= '<div class="vidframe">';
-							$rend .= do_shortcode($videoShortcode);
-							$rend .= "</div>\n";
+							if ($part=='playlink') {
+								$rend .= '<div class="vidlink"><p>Watch video: <a href="https://cloud.gci.org/dl/'.$videoToPlay.'">https://cloud.gci.org/dl/'.$videoToPlay."</a></p></div>\n";
+							} else {
+								$videoShortcode = '[video src="https://cloud.gci.org/dl/player/' . $videoToPlay . '" autoplay=0 width='.$this->playerww.' height='.$this->playerhh.']';
+								$rend .= '<div class="vidframe">';
+								$rend .= do_shortcode($videoShortcode);
+								$rend .= "</div>\n";
+							}
 						} else {
 							$rend .= "<p>Video unavailable (no file to play).</p>"."\n";
 						}
@@ -374,17 +391,22 @@ class GCIVideo {
 				}
 				$rend .= "</div><!-- .video-embed -->\n";
 				if ($this->vid['isAudio']) {
-					$rend .= '<div class="audio-embed">'."\n";
-					//$audioShortcode = '[audio src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3" autoplay=0]';
-					//$rend .= "<!-- audioShortcode: ".$audioShortcode." -->\n";
-					//$rend .= do_shortcode($audioShortcode)."\n";
-					$rend .= '<audio class="mejs__player" preload="none" style="width: 100%;" controls="controls">'."\n";
-					$rend .= '<source type="audio/mpeg" src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3">'."\n";
-					$rend .= "</audio>\n";
-					$rend .= "</div><!-- .audio-embed -->\n";
+					if ($part=='playlink') {
+						$videoToPlay = 'https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3';
+						$rend .= '<div class="vidlink"><p>Listen to audio: <a href="'.$videoToPlay.'">'.$videoToPlay."</a></p></div>\n";
+					} else {
+						$rend .= '<div class="audio-embed">'."\n";
+						//$audioShortcode = '[audio src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3" autoplay=0]';
+						//$rend .= "<!-- audioShortcode: ".$audioShortcode." -->\n";
+						//$rend .= do_shortcode($audioShortcode)."\n";
+						$rend .= '<audio class="mejs__player" preload="none" style="width: 100%;" controls="controls">'."\n";
+						$rend .= '<source type="audio/mpeg" src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3">'."\n";
+						$rend .= "</audio>\n";
+						$rend .= "</div><!-- .audio-embed -->\n";
+					}
 				}
 			} elseif ($part=="links") {
-						$rend .= '<div class="links">'."\n";
+						$rend .= '<div class="video links">'."\n";
 							if (($this->vid['isVideo']) && ($this->vid['isAudio'])) { // watch & listen links only if there are both
 								if ($this->vid['isVideo']) {
 									$rend .= '<div class="link watch"><a href="javascript:;">Watch</a></div>'."\n";
@@ -485,10 +507,23 @@ class GCIVideo {
 					$rend .= $this->vid['content']."\n";
 					$rend .= "</div><!-- end .video.content -->\n";
 				}
+			} elseif ($part=="textlink") {
+				$rend .= $this->end_video_block();
+				$rend.='<div class="video textlink"><p>';
+				if ($this->vid['downloadYouTube']) {
+					$rend.='Watch video on YouTube: <a href="'.$this->vid['downloadYouTube'].'">'.$this->vid['downloadYouTube'].'</a>';
+				} elseif ($this->vid['isVideo']) {
+					$videoToPlay = $this->selectFile($this->vid['fileCat'] . '/' . $this->vid['fileID']);
+					$rend.='Watch video: <a href="https://cloud.gci.org/dl/player/'.$videoToPlay.'">https://cloud.gci.org/dl/player/'.$videoToPlay.'</a>';
+				} elseif ($this->vid['isAudio']) {
+					$videoToPlay = "https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3";
+					$rend.='Listen to audio: <a href="'.$videoToPlay.'">'.$videoToPlay.'</a>';
+				}
+				$rend.="</p></div>\n";
 			} elseif ($part=="printtranscript") {
 				$rend .= $this->end_video_block();
 				if ($this->vid['transcript']) {
-					$rend .= '<div class="printonly transcript">'."\n";
+					$rend .= '<div class="printonly video transcript">'."\n";
 					$rend .= '<div class="inner">'."\n";
 					$rend .= '<div class="pad">'."\n";
 					$rend .= '<header><h1>Program Transcript</h1><hr /></header>'."\n";
@@ -521,6 +556,7 @@ class GCIVideo {
 		$rend = "";
 		if ($this->invidblock) {
 			$rend = "</div><!-- .video-content -->\n";
+			$this->invidblock = false;
 		}
 		return $rend;
 	}

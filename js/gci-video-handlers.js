@@ -7,82 +7,121 @@ function removeQueryString() {
 	}
 }
 function modalSize() {
-	var windowHeight = $(window).height();
-	if ($('.modal.transcript .content').length > 0) {
-		var modalPadding = (windowHeight*0.8) - $('.modal.transcript header').outerHeight();
-		$('.modal.transcript .content').css('height',modalPadding + 'px');
+	var windowHeight = jQuery(window).height();
+	if (jQuery('.modal.transcript .content').length > 0) {
+		var modalPadding = (windowHeight*0.8) - jQuery('.modal.transcript header').outerHeight();
+		jQuery('.modal.transcript .content').css('height',modalPadding + 'px');
+		var windowWidth = jQuery(window).width();
+		var modalWidth = jQuery('.modal.transcript .inner').width();
+		var modalLeft = parseInt(((windowWidth-modalWidth)/2)-1);
+		jQuery('.modal.transcript').css('left',modalLeft + 'px');
 	}
+	
 }
-$(document).ready(function() {
-	//$('.modal-transcript').html($('.printonly.transcript').html());
-	var vidIframe = $('.media-content .video-embed').html();
-	var audioEmbed = $('.media-content .audio-embed').html();
-	var vidplid = $(".media-content .video-embed .mejs-container").attr('id');
+function gci_vidhdl_get_players() {
+	var players=[];
+	var vidplid = jQuery(".media-content .video-embed .mejs-container").attr('id');
 	var vidplayer = mejs.players[vidplid];
-	var audplid = $(".media-content .audio-embed .mejs-container").attr('id');
+	players['video']=vidplayer;
+	var audplid = jQuery(".media-content .audio-embed .mejs-container").attr('id');
 	var audplayer = mejs.players[audplid];
+	players['audio']=audplayer;
+	return players;
+}
+if ( typeof getParameterByName == 'undefined' ) {
+	getParameterByName = function(name, url) {
+		if (!url) url = window.location.href;
+		name = name.replace(/[\[\]]/g, "\\$&");
+		var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+			results = regex.exec(url);
+		if (!results) return null;
+		if (!results[2]) return '';
+		return decodeURIComponent(results[2].replace(/\+/g, " "));
+	};
+}
+
+jQuery(document).ready(function($) {
+	$=jQuery; // Make $ function available globally
+	//jQuery('.modal-transcript').html(jQuery('.printonly.transcript').html());
+	var vidIframe = jQuery('.media-content .video-embed').html();
+	var audioEmbed = jQuery('.media-content .audio-embed').html();
+	var mplayers = [];
 	
 	var checkMediaType = getParameterByName('m');
 	if (checkMediaType == 'a') {
-		$('.video-embed').hide();
-		$('.audio-embed').show();
+		jQuery('.video-embed').hide();
+		jQuery('.audio-embed').show();
 	} else {
-		var vel = $('.video-embed').html();
-		var ael = $('.audio-embed').html();
+		var vel = jQuery('.video-embed').html();
+		var ael = jQuery('.audio-embed').html();
 		if (!vel) { vel = ''; }
 		if (!ael) { ael = ''; }
 		if ((!vel.match('<div.*')) && (ael.match('<audio.*'))) {
-			$('.video-embed').hide();
-			$('.audio-embed').show();
+			jQuery('.video-embed').hide();
+			jQuery('.audio-embed').show();
 		} else {
-			$('.media-content .audio-embed').hide();
+			jQuery('.media-content .audio-embed').hide();
 		}
 	}
-	$('.media-content .link.watch').click(function() {
-		if (!$('.video-embed').is(':visible')) {
-			//$('.audio-embed').remove();
-			//$('.media-content').prepend('<div class="video-embed">' + vidIframe + '</div>');
-			audplayer.pause();			
-			$('.media-content .audio-embed').hide();
-			$('.media-content .video-embed').show();
-			vidplayer.play();
-			$('html,body').animate({scrollTop:($('.media-content').position().top - 100)},200);
+	jQuery('.media-content .link.watch').click(function() {
+		if (!jQuery('.video-embed').is(':visible')) {
+			mplayers = gci_vidhdl_get_players();
+			//jQuery('.audio-embed').remove();
+			//jQuery('.media-content').prepend('<div class="video-embed">' + vidIframe + '</div>');
+			mplayers['audio'].pause();			
+			jQuery('.media-content .audio-embed').hide();
+			jQuery('.media-content .video-embed').show();
+			mplayers['video'].play();
+			jQuery('html,body').animate({scrollTop:(jQuery('.media-content').position().top - 100)},200);
 			removeQueryString();
 		}
 	});
-	$('.media-content .link.listen').click(function() {
-		if (!$('.audio-embed').is(':visible')) {
-			//$('.video-embed').remove();
-			//$('.media-content').prepend('<div class="audio-embed">' + audioEmbed + '</div>');
-			vidplayer.pause();			
-			$('.media-content .video-embed').hide();
-			$('.media-content .audio-embed').show();
-			audplayer.play();			
-			$('html,body').animate({scrollTop:($('.media-content').position().top - 100)},200);
+	jQuery('.media-content .link.listen').click(function() {
+		if (!jQuery('.audio-embed').is(':visible')) {
+			mplayers = gci_vidhdl_get_players();
+			//jQuery('.video-embed').remove();
+			//jQuery('.media-content').prepend('<div class="audio-embed">' + audioEmbed + '</div>');
+			mplayers['video'].pause();			
+			jQuery('.media-content .video-embed').hide();
+			jQuery('.media-content .audio-embed').show();
+			mplayers['audio'].play();			
+			jQuery('html,body').animate({scrollTop:(jQuery('.media-content').position().top - 100)},200);
 			removeQueryString();
 		}
 	});
-	$('.media-content .link.options').click(function() {
-		if ($(this).children('ul').is(':visible')) {
-			$(this).children('ul').slideUp();
+	jQuery('.media-content .link.options').click(function() {
+		if (jQuery(this).children('ul').is(':visible')) {
+			jQuery(this).children('ul').slideUp();
 		} else {
-			$(this).children('ul').slideDown();
+			jQuery(this).children('ul').slideDown();
 		}
 	});
 	
 	//adjust height of container so all link options show
-	var mediapos = $('.media-content').prev().offset().top;
-	var linkpos = $('.media-content .link.options').offset().top;
-	var linkheight = $('.media-content .link.options ul').height();
+	var meltop = jQuery('.media-content').prev();
+	if (!meltop.length) {
+		meltop = jQuery('.media-content').parent();
+	}
+	var mediapos = meltop.offset().top;
+	var linkpos = jQuery('.media-content .link.options').offset().top;
+	var linkheight = jQuery('.media-content .link.options ul').height();
 	var contheight = linkpos-mediapos+linkheight;
-	$('.media-content').parent().parent().css('min-height',contheight+'px');
+	jQuery('.media-content').parent().parent().css('min-height',contheight+'px');
 	
-	$('.media-content .link.transcript').click(function() {
-		$('.modal-bg').show();
-		$('.modal.transcript').show();
+	jQuery('.media-content .link.transcript').click(function() {
+		jQuery('.modal-bg').show();
+		jQuery('.modal.transcript').show();
 		modalSize();
 	});
-	$(window).resize(function() {
+	
+		
+	//close modals
+	jQuery('.modal.transcript .close-btn').click(function() {
+		jQuery('.modal-bg').hide();
+		jQuery(this).parents('.modal').hide();
+	});
+
+	jQuery(window).resize(function() {
 		modalSize();
 	});
 });
