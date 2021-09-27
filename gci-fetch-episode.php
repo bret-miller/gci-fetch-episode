@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           0.4.6
+Version:           0.4.7
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -200,7 +200,7 @@ class GCIFetchEpisode {
 				'teaser' => get_field('teaser',$post),
 				'videoimg' => false,
 				'content' => get_field('content',$post),
-				'transcript' => $post->post_content,
+				'transcript' => apply_filters( 'the_content', get_the_content(false,false,$post)),
 				];
 			if ($retobj['youtubeID']){
 				$retobj['downloadYouTube']='https://www.youtube.com/watch?v=' . $retobj['youtubeID'];
@@ -367,6 +367,7 @@ class GCIVideo {
 						if ($part=='playlink') {
 							$rend.='<div class="vidlink"><p>Watch video on YouTube: <a href="'.$this->vid['downloadYouTube'].'">'.$this->vid['downloadYouTube']."</a></p></div>\n";
 						} elseif (wp_is_mobile()) {
+							$_SERVER['COMET_CACHE_ALLOWED'] = FALSE; // Don't cache mobile pages
 							$rend .= '<div class="vidframe"><iframe width="'.$this->playerww.'" height="'.$this->playerhh.'" src="https://www.youtube.com/embed/' . $this->vid['youtubeID'] . '?autoplay=0&rel=0" frameborder="0" allowfullscreen></iframe></div>'."\n";
 						} else {
 							$rend .= '<div class="vidframe"><video class="mejs__player" width="'.$this->playerww.'" height="'.$this->playerhh.'" controls="controls" preload="none" data-mejsoptions=\'{"youtube":{"rel":0,"autoplay":0}}\' >'."\n".'<source type="video/youtube" src="https://www.youtube.com/watch?v=' . $this->vid['youtubeID'] . '" />'."\n".'</video></div>'."\n";
