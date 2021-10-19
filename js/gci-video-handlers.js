@@ -52,16 +52,18 @@ jQuery(document).ready(function($) {
 		jQuery('.video-embed').hide();
 		jQuery('.audio-embed').show();
 	} else {
-		var vel = jQuery('.video-embed').html();
-		var ael = jQuery('.audio-embed').html();
-		if (!vel) { vel = ''; }
-		if (!ael) { ael = ''; }
-		if ((!vel.match('<div.*')) && (ael.match('<audio.*'))) {
-			jQuery('.video-embed').hide();
-			jQuery('.audio-embed').show();
-		} else {
-			jQuery('.media-content .audio-embed').hide();
-		}
+		jQuery('.media-content').each(function() {
+			var vel = jQuery(this).children('.video-embed').html();
+			var ael = jQuery(this).children('.audio-embed').html();
+			if (!vel) { vel = ''; }
+			if (!ael) { ael = ''; }
+			if ((!vel.match('<div.*')) && (ael.match('<audio.*'))) {
+				jQuery(this).children('.video-embed').hide();
+				jQuery(this).children('.audio-embed').show();
+			} else {
+				jQuery(this).children('.media-content .audio-embed').hide();
+			}
+		});
 	}
 	jQuery('.media-content .link.watch').click(function() {
 		if (!jQuery('.video-embed').is(':visible')) {
