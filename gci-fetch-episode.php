@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           0.5.1
+Version:           0.6.0
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -287,14 +287,22 @@ class GCIVideo {
 	private $playerww;
 	private $playerhh;
 	private $invidblock;
+	private $vidid;
 
 	function __construct() {
+		global $gcivideo_id;
+		if (!$gcivideo_id) {
+			$gcivideo_id=1;
+		} else {
+			$gcivideo_id+=1;
+		}
 		$this->ep = new GCIFetchEpisode();
 		$this->vp = false;
 		$this->vid = [];
 		$this->playerww=972;
 		$this->playerhh=547;
 		$this->invidblock = false;
+		$this->vidid = $gcivideo_id;
 		wp_enqueue_script('jquery-ui-core','',array('jquery'));
 		wp_enqueue_script('jquery-ui-dialog','',array('jquery-ui-core'));
 		wp_enqueue_style('jquery-ui-smoothness','https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.min.css');
@@ -360,7 +368,7 @@ class GCIVideo {
 				}
 			} elseif (($part=="player")||($part=='playlink')) {
 				if (!$this->invidblock) {
-					$rend .= '<div class="media-content">';
+					$rend .= '<div class="media-content" id="gcivideo_'.$this->vidid.'">';
 					$this->invidblock = true;
 				}
 				$rend .= '<div class="video-embed">';
@@ -538,7 +546,7 @@ class GCIVideo {
 			} elseif ($part=="modaltranscript") {
 				$rend .= $this->end_video_block();
 				if ($this->vid['transcript']) {
-					$rend .= '<div class="modal video transcript">'."\n";
+					$rend .= '<div class="modal video transcript gcivideo_'.$this->vidid.'">'."\n";
 					$rend .= '<div class="inner">'."\n";
 					$rend .= '<div class="pad">'."\n";
 					$rend .= '<div class="close-btn trans"></div>'."\n";

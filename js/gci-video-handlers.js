@@ -18,12 +18,12 @@ function modalSize() {
 	}
 	
 }
-function gci_vidhdl_get_players() {
+function gci_vidhdl_get_players(thisel) {
 	var players=[];
-	var vidplid = jQuery(".media-content .video-embed .mejs-container").attr('id');
+	var vidplid = jQuery(thisel.parentElement.parentElement).find(".video-embed .mejs-container").attr('id');
 	var vidplayer = mejs.players[vidplid];
 	players['video']=vidplayer;
-	var audplid = jQuery(".media-content .audio-embed .mejs-container").attr('id');
+	var audplid = jQuery(thisel.parentElement.parentElement).find(".audio-embed .mejs-container").attr('id');
 	var audplayer = mejs.players[audplid];
 	players['audio']=audplayer;
 	return players;
@@ -66,26 +66,26 @@ jQuery(document).ready(function($) {
 		});
 	}
 	jQuery('.media-content .link.watch').click(function() {
-		if (!jQuery('.video-embed').is(':visible')) {
-			mplayers = gci_vidhdl_get_players();
+		if (!jQuery(this.parentElement.parentElement).find('.video-embed').is(':visible')) {
+			mplayers = gci_vidhdl_get_players(this);
 			//jQuery('.audio-embed').remove();
 			//jQuery('.media-content').prepend('<div class="video-embed">' + vidIframe + '</div>');
 			mplayers['audio'].pause();			
-			jQuery('.media-content .audio-embed').hide();
-			jQuery('.media-content .video-embed').show();
+			jQuery(this.parentElement.parentElement).find('.audio-embed').hide();
+			jQuery(this.parentElement.parentElement).find('.video-embed').show();
 			mplayers['video'].play();
 			jQuery('html,body').animate({scrollTop:(jQuery('.media-content').position().top - 100)},200);
 			removeQueryString();
 		}
 	});
 	jQuery('.media-content .link.listen').click(function() {
-		if (!jQuery('.audio-embed').is(':visible')) {
-			mplayers = gci_vidhdl_get_players();
+		if (!jQuery(this.parentElement.parentElement).find('.audio-embed').is(':visible')) {
+			mplayers = gci_vidhdl_get_players(this);
 			//jQuery('.video-embed').remove();
 			//jQuery('.media-content').prepend('<div class="audio-embed">' + audioEmbed + '</div>');
 			mplayers['video'].pause();			
-			jQuery('.media-content .video-embed').hide();
-			jQuery('.media-content .audio-embed').show();
+			jQuery(this.parentElement.parentElement).find('.video-embed').hide();
+			jQuery(this.parentElement.parentElement).find('.audio-embed').show();
 			mplayers['audio'].play();			
 			jQuery('html,body').animate({scrollTop:(jQuery('.media-content').position().top - 100)},200);
 			removeQueryString();
@@ -112,7 +112,9 @@ jQuery(document).ready(function($) {
 	
 	jQuery('.media-content .link.transcript').click(function() {
 		jQuery('.modal-bg').show();
-		jQuery('.modal.transcript').show();
+		var gcividid = jQuery(this).parent().parent().attr('id');
+		var gcividtransquery = '.modal.transcript.'+gcividid
+		jQuery(gcividtransquery).show();
 		modalSize();
 	});
 	
