@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           0.6.1
+Version:           0.6.2
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -402,16 +402,17 @@ class GCIVideo {
 				}
 				$rend .= "</div><!-- .video-embed -->\n";
 				if ($this->vid['isAudio']) {
+					$videoToPlay = $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3';
 					if ($part=='playlink') {
-						$videoToPlay = 'https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3';
-						$rend .= '<div class="vidlink"><p>Listen to audio: <a href="'.$videoToPlay.'">'.$videoToPlay."</a></p></div>\n";
+						//$videoToPlay = 'https://cloud.gci.org/dl/' . $videoToPlay . '.mp3';
+						$rend .= '<div class="vidlink"><p>Listen to audio: <a href="https://cloud.gci.org/dl/'.$videoToPlay.'">https://cloud.gci.org/dl/'.$videoToPlay."</a></p></div>\n";
 					} else {
 						$rend .= '<div class="audio-embed">'."\n";
-						//$audioShortcode = '[audio src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3" autoplay=0]';
+						//$audioShortcode = '[audio src="https://cloud.gci.org/dl/player/' . $videoToPlay .'" autoplay=0]';
 						//$rend .= "<!-- audioShortcode: ".$audioShortcode." -->\n";
 						//$rend .= do_shortcode($audioShortcode)."\n";
 						$rend .= '<audio class="mejs__player" preload="none" style="width: 100%;" controls="controls">'."\n";
-						$rend .= '<source type="audio/mpeg" src="https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3">'."\n";
+						$rend .= '<source type="audio/mpeg" src="https://cloud.gci.org/dl/player/' . $videoToPlay . '">'."\n";
 						$rend .= "</audio>\n";
 						$rend .= "</div><!-- .audio-embed -->\n";
 					}
@@ -527,8 +528,8 @@ class GCIVideo {
 					$videoToPlay = $this->selectFile($this->vid['fileCat'] . '/' . $this->vid['fileID']);
 					$rend.='Watch video: <a href="https://cloud.gci.org/dl/player/'.$videoToPlay.'">https://cloud.gci.org/dl/player/'.$videoToPlay.'</a>';
 				} elseif ($this->vid['isAudio']) {
-					$videoToPlay = "https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3";
-					$rend.='Listen to audio: <a href="'.$videoToPlay.'">'.$videoToPlay.'</a>';
+					$videoToPlay = $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3';
+					$rend.='Listen to audio: <a href="https://cloud.gci.org/dl/'.$videoToPlay.'">https://cloud.gci.org/dl/'.$videoToPlay.'</a>';
 				}
 				$rend.="</p></div>\n";
 			} elseif ($part=="printtranscript") {

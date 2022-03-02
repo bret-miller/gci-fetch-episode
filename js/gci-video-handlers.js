@@ -104,11 +104,13 @@ jQuery(document).ready(function($) {
 	if (!meltop.length) {
 		meltop = jQuery('.media-content').parent();
 	}
-	var mediapos = meltop.offset().top;
-	var linkpos = jQuery('.media-content .link.options').offset().top;
-	var linkheight = jQuery('.media-content .link.options ul').height();
-	var contheight = linkpos-mediapos+linkheight;
-	jQuery('.media-content').parent().parent().css('min-height',contheight+'px');
+	if (meltop.length) {
+		var mediapos = meltop.offset().top;
+		var linkpos = jQuery('.media-content .link.options').offset().top;
+		var linkheight = jQuery('.media-content .link.options ul').height();
+		var contheight = linkpos-mediapos+linkheight;
+		jQuery('.media-content').parent().parent().css('min-height',contheight+'px');
+	}
 	
 	jQuery('.media-content .link.transcript').click(function() {
 		jQuery('.modal-bg').show();
