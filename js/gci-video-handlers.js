@@ -130,4 +130,13 @@ jQuery(document).ready(function($) {
 	jQuery(window).resize(function() {
 		modalSize();
 	});
+	
+	//disable mejs controls for YouTube so YouTube controls show
+	setTimeout(function(){
+	for (var p in mejs.players) { 
+		if('youtube' in mejs.players[p].options) {
+			jQuery('div#'+p+' .mejs-controls').hide();
+		} 
+	}
+	},500);
 });
