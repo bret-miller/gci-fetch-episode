@@ -1,3 +1,4 @@
+var gcivplayers=[];
 function removeQueryString() {
 	var query = window.location.search.substring(1)
 	if(query.length) {
@@ -20,8 +21,10 @@ function modalSize() {
 }
 function gci_vidhdl_get_players(thisel) {
 	var players=[];
-	var vidplid = jQuery(thisel.parentElement.parentElement).find(".video-embed .mejs-container").attr('id');
-	var vidplayer = mejs.players[vidplid];
+	//var vidplid = jQuery(thisel.parentElement.parentElement).find(".video-embed .mejs-container").attr('id');
+	//var vidplayer = mejs.players[vidplid];
+	var vidplid = jQuery(thisel.parentElement.parentElement).find(".video-embed mediaelementwrapper").attr('id');
+	var vidplayer = gcivplayers[vidplid];
 	players['video']=vidplayer;
 	var audplid = jQuery(thisel.parentElement.parentElement).find(".audio-embed .mejs-container").attr('id');
 	var audplayer = mejs.players[audplid];
@@ -129,6 +132,17 @@ jQuery(document).ready(function($) {
 
 	jQuery(window).resize(function() {
 		modalSize();
+	});
+	
+	jQuery('video').each( function(){ 
+		if (this.id.startsWith('gcivplayer_')) {
+			new MediaElement(this.id, {"youtube":{"rel":0,"autoplay":0},success: function(media, domNode) {
+				media.addEventListener('play', function() {
+					console.log('yeah, it is playing!');
+				}, false);
+				gcivplayers[media.id]=media;
+			}});
+		}
 	});
 	
 	//disable mejs controls for YouTube so YouTube controls show
