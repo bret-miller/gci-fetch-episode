@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           0.6.5
+Version:           0.6.6
 Tested up to:      5.8.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -380,7 +380,7 @@ class GCIVideo {
 							$_SERVER['COMET_CACHE_ALLOWED'] = FALSE; // Don't cache mobile pages
 							$rend .= '<div class="vidframe"><iframe width="'.$this->playerww.'" height="'.$this->playerhh.'" src="https://www.youtube.com/embed/' . $this->vid['youtubeID'] . '?autoplay=0&rel=0" frameborder="0" allowfullscreen></iframe></div>'."\n";
 						} else {
-							$rend .= '<div class="vidframe"><video class="mejs__player" width="'.$this->playerww.'" height="'.$this->playerhh.'" controls="controls" preload="none" data-mejsoptions=\'{"youtube":{"rel":0,"autoplay":0}}\' >'."\n".'<source type="video/youtube" src="https://www.youtube.com/watch?v=' . $this->vid['youtubeID'] . '" />'."\n".'</video></div>'."\n";
+							$rend .= '<div class="vidframe"><video id="gcivplayer_'.$this->vidid.'" width="'.$this->playerww.'" height="'.$this->playerhh.'" controls="controls" preload="none" data-mejsoptions=\'{"youtube":{"rel":0,"autoplay":0}}\' >'."\n".'<source type="video/youtube" src="https://www.youtube.com/watch?v=' . $this->vid['youtubeID'] . '" />'."\n".'</video></div>'."\n";
 						}
 					} else {
 						$videoToPlay = $this->selectFile($this->vid['fileCat'] . '/' . $this->vid['fileID']);
