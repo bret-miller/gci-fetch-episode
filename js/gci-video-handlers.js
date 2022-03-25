@@ -21,10 +21,13 @@ function modalSize() {
 }
 function gci_vidhdl_get_players(thisel) {
 	var players=[];
-	//var vidplid = jQuery(thisel.parentElement.parentElement).find(".video-embed .mejs-container").attr('id');
-	//var vidplayer = mejs.players[vidplid];
 	var vidplid = jQuery(thisel.parentElement.parentElement).find(".video-embed mediaelementwrapper").attr('id');
-	var vidplayer = gcivplayers[vidplid];
+	if (vidplid.startsWith('gcivplayer_')) {
+		vidplayer = gcivplayers[vidplid];
+	} else {
+		var vidplid = jQuery(thisel.parentElement.parentElement).find(".video-embed .mejs-container").attr('id');
+		var vidplayer = mejs.players[vidplid];
+	}
 	players['video']=vidplayer;
 	var audplid = jQuery(thisel.parentElement.parentElement).find(".audio-embed .mejs-container").attr('id');
 	var audplayer = mejs.players[audplid];
