@@ -1,4 +1,5 @@
 var gcivplayers=[];
+var gciActivePlayer;
 function removeQueryString() {
 	var query = window.location.search.substring(1)
 	if(query.length) {
@@ -156,4 +157,122 @@ jQuery(document).ready(function($) {
 		} 
 	}
 	},500);
+	
+	var ml = jQuery('.gcividlistitem');
+	var mlh = parseInt(jQuery(ml[ml.length-1]).find('ul').height());
+	if (mlh>10) {
+		mlh = mlh + 30;
+		var lmb = jQuery('.btn.pjs_loadmore');
+		if (lmb.length) {
+			mlh = mlh - parseInt(lmb.height()) - 60;
+		}
+		jQuery('.gcivl-end-list').css('margin-bottom',mlh.toString()+'px');
+	}
 });
+
+// Media list item functions for category pages
+
+// Play audio
+function gciAudPlay(vid,vfile) {
+	if (gciActivePlayer) {
+		gciActivePlayer.pause();
+	}
+	var playercode = '<audio src="'+vfile+'" style="width:100%;"></audio>';
+	var playerEl = '#gcivl-aplayer-'+vid;
+	jQuery(playerEl+' .player').html(playercode);
+	jQuery(playerEl+' .player audio').mediaelementplayer({
+		iconSprite: '/images/mejs-controls.svg',
+		success: function(mediaElement, originalNode, instance) {
+			gciActivePlayer=instance;
+			instance.play();
+		}
+	});
+
+	jQuery(playerEl).show();
+}
+
+// Play video
+function gciVidPlay(vid,vYTid) {
+	if (gciActivePlayer) {
+		gciActivePlayer.pause();
+	}
+	var vidTitle = jQuery('.gcividlistitem[data-vid='+vid+'] h2').html();
+	if (!vidTitle) { vidTitle = 'Watch Program'; }
+	var ww = window.innerWidth;
+	var wh = window.innerHeight;
+	var hh='75';
+	var h;
+	var w;
+	var p;
+	if ((ww < 750) || (wh < 400)) {
+		w = Math.round(ww*0.98);
+		h = Math.round(wh*0.98);
+		p='center top+';
+	} else {
+		var mw=Math.round(ww*0.95);
+		var xw=800;
+		if (mw<xw) { w=mw; } else { w=xw; }
+		h=Math.round((wh-hh)*0.99);
+		p='center top+'+hh;
+	}
+	var s={width:w,height:h,headerHeight:hh,position:p};
+	var d=jQuery('.gcivl-vplayer').dialog({
+			width:s.width,
+			height:s.height,
+			modal:true,
+			position:{ my:'center top',at:s.position,of:window },
+			title:vidTitle
+		});
+	d.dialog('option','close',function() {
+		if (gciActivePlayer) {
+			gciActivePlayer.pause();
+			gciActivePlayer.remove();
+			gciActivePlayer=false;
+			jQuery('.gcivl-vplayer .player').html('');
+		}
+		d.dialog('destroy');
+	});
+	maxw=jQuery('.gcivl-vplayer').width();
+	maxh=jQuery('.gcivl-vplayer').height();
+	var ifw=maxw;
+	var ifh=Math.floor(maxw/16*9);
+	if (ifh > maxh) {
+		ifh=maxh;
+		ifw=Math.floor(maxh/9*16);
+	}
+	var playercode = '<video src="https://www.youtube.com/watch?v='+vYTid+'" style="width:'+ifw+'px;height:'+ifh+'px;" height="'+ifh+'" width="'+ifw+'"></video>';
+	jQuery('.gcivl-vplayer .player').html(playercode);
+	var playeropt = {
+		videoWidth: ifw,
+		videoHeight: ifh,
+		iconSprite: '/images/mejs-controls.svg',
+		renderers: ['youtube_iframe'],
+		success: function(mediaElement, originalNode, instance) {
+			gciActivePlayer=instance;
+			instance.play();
+		}
+	};
+	jQuery('.gcivl-vplayer .player video').mediaelementplayer(playeropt);
+	d.dialog('option',{height:'auto'});
+}
+
+// Display transcript
+function gciVidRead(vid) {
+	var vidTitle = jQuery('.gcividlistitem[data-vid='+vid+'] h2').html();
+	if (!vidTitle) { vidTitle = 'Program Transcript'; }
+	var vidText = jQuery('#gcivl-transcript-'+vid).html();
+	jQuery('.gcivl-transcript h1').html(vidTitle);
+	jQuery('.gcivl-transcript .content').html(vidText);
+	jQuery('.gcivl-transcript').show();
+	modalSize();
+}
+
+// Show download options
+function gciVidToggleDownload(vid) {
+	var downloadEl = '#gcivl-download-'+vid;
+	if (jQuery(downloadEl).is(':visible')) {
+		jQuery(downloadEl).slideUp();
+	} else {
+		jQuery(downloadEl).slideDown();
+	}
+}

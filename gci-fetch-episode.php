@@ -3,8 +3,8 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           0.6.7
-Tested up to:      5.8.-
+Version:           1.0.0
+Tested up to:      6.0.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
@@ -572,6 +572,145 @@ class GCIVideo {
 		}
 		return $rend;
 	}
+	
+	// Build rendered video list item (used in category pages)
+	function get_rendered_list_item() {
+		$rend = "\n".'<div class="gcividlistitem" data-vid="'.$this->vidid.'"><div>'."\n";; 
+		if ($this->vid['videoimg']) {
+			$rend .= '    <div class="image" style="background-image:url(\''.$this->vid['videoimg'].'\')"> </div>'."\n";
+		} else if ($this->vid['youtubeID']) {
+			$rend .= '    <div class="image" style="background-image:url(\'https://i1.ytimg.com/vi/'.$this->vid['youtubeID'].'/hqdefault.jpg\')"> </div>'."\n";
+		}
+		if ($this->vid['title']) {
+			$rend .= '    <h2>'.$this->vid['title']."</h2>\n";
+		}
+		if ($this->vid['teaser']) {
+			$myteaser = $this->vid['teaser'];
+		} elseif ($this->vid['intro']) {
+			$myteaser = $this->vid['intro'];
+		} elseif ($this->vid['content']) {
+			$myteaser = $this->vid['content'];
+		} else {
+			$myteaser = $this->vid['transcript'];
+		}
+		if ($myteaser) {
+			$rend .= '    <div class="teaser">'."\n";
+			$rend .= $this->html_cut($myteaser,250)."\n";
+			$rend .= "</div><!-- end .teaser -->\n";
+		}
+		$rend .= "</div>\n";
+		$rend .= '<div class="vlist-act">'."\n";
+		if ($this->vid['isVideo']) {
+			$rend .= '    <span class="btn small"><a href="javascript:" onclick="gciVidPlay(\''.$this->vidid.'\',\''.$this->vid['youtubeID'].'\');" title="Watch video"><i class="fas fa-video"></i><span> Watch</span></a></span>'."\n";
+		}
+		if ($this->vid['isAudio']) {
+			$audioToPlay = 'https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3';
+			$rend .= '    <span class="btn small"><a href="javascript:" onclick="gciAudPlay(\''.$this->vidid.'\',\''.$audioToPlay.'\');" title="Listen to audio"><i class="fas fa-headphones"></i><span> Listen</span></a></span>'."\n";
+		}
+		if ($this->vid['transcript']) {
+			$rend .= '    <span class="btn small"><a href="javascript:" onclick="gciVidRead(\''.$this->vidid.'\');" title="Read Transcript"><i class="fas fa-file-alt"></i><span> Read</span></a></span>'."\n";
+		}
+		if ($this->vid['url']) {
+			$rend .= '    <span class="btn small"><a href="'.$this->vid['url'].'" title="Go to episode page"><i class="fas fa-link"></i><span> Episode</span></a></span>'."\n";
+		}
+		if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']) {
+			$rend .= '    <span class="btn small download"><a href="javascript:" title="Download options" class="vlistdl" onclick="gciVidToggleDownload(\''.$this->vidid.'\')"><i class="fas fa-file-arrow-down"></i><span> Download</span></a>'."\n";
+			$downloadMP3File = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.mp3';
+			$downloadMP4File = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.mp4';
+			$downloadMP4LoRes= 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'-LR.mp4';
+			$vidSize = '-480';
+			$vidSize2 = '-640';
+			$w = '';
+			if ($this->vid['widescreen']) {
+				$vidSize = '-480W';
+				$vidSize2 = '-854W';
+				$w = 'W';
+			}
+			$downloadWMVFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].$vidSize.'.wmv';
+			$downloadWMVHDFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].$vidSize2.'.wmv';
+			$downloadISOFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.iso';
+	
+			$rend .= '<ul id="gcivl-download-'.$this->vidid.'">'."\n";
+				if ($this->vid['mp3Link']) {
+					$rend .= '<li><div><a href="'.$downloadMP3File.'"><i class="fas fa-file-audio"></i></a> <a href="'.$downloadMP3File.'">Download Audio</a></div></li>'."\n";
+				}
+				if ($this->vid['mp4Link']) {
+					$rend .= '<li><div><a href="'.$downloadMP4File.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4File.'">Download Video</a></div></li>'."\n";
+				}
+				if ($this->vid['mp4LoRes']) {
+					$rend .= '<li><div><a href="'.$downloadMP4LoRes.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4LoRes.'">Low Res Video</a></div></li>'."\n";
+				}
+				if ($this->vid['wmvVodLink']) {
+					$rend .= '<li><a href="'.$downloadWMVFile.'">WMV - Vodcast</a></li>'."\n";
+				}
+				if ($this->vid['wmvHRLink']) {
+					$rend .= '<li><a href="'.$downloadWMVHDFile.'">WMV - High Resolution</a></li>'."\n";
+				}
+				if ($this->vid['isoLink']) {
+					$rend .= '<li><a href="'.$downloadISOFile.'">ISO - DVD Image</a></li>'."\n";
+				}
+				if ($this->vid['videoimg']) {
+					$rend .= '<li><div><a href="'.$this->vid['videoimg'].'"><i class="fas fa-file-image"></i></a> <a href="'.$this->vid['videoimg'].'">Thumbnail</a></div></li>'."\n";
+				}
+				if ($this->vid['downloadYouTube']) {
+					$rend .= '<li><div><a href="'.$this->vid['downloadYouTube'].'" target="_blank"><i class="fab fa-youtube-square"></i></a> <a href="'.$this->vid['downloadYouTube'].'" target="_blank">Watch on YouTube</a></div></li>'."\n";
+				}
+				if ($this->vid['rssurl']) {
+					$rend .= '<li><div><a href="'.$this->vid['rssurl'].'"><i class="fas fa-rss"></i></a> ';
+					$rend .= '<a href="'.$this->vid['rssurl'].'">RSS Feed</a></div></li>'."\n";
+				}
+				if ($this->vid['appleurl']) {
+					$rend .= '<li><div><a href="'.$appleurl.'"><i class="fas fa-podcast"></i></a> ';
+					$rend .= '<a href="'.$appleurl.'">Apple Podcast</a></div></li>'."\n";
+				}
+				if ($this->vid['googleurl']) {
+					$rend .= '<li><div><a href="'.$this->vid['googleurl'].'"><img src="'.$this->getImageUri('google-podcast.png').'" style="width:15px;height:15px;" alt="Google Podcast link"></a>';
+					$rend .= '<a href="'.$this->vid['googleurl'].'">Google Podcast</a></div></li>'."\n";
+				}
+				if ($this->vid['spotify']) {
+					$rend .= '<li><div><a href="'.$this->vid['spotify'].'"><img src="'.$this->getImageUri('spotify.png').'" style="width:15px;height:15px;" alt="Spotify link"></a>';
+					$rend .= '<a href="'.$this->vid['spotify'].'">Spotify</a></div></li>'."\n";
+				}
+				if ($this->vid['sticher']) {
+					$rend .= '<li><div><a href="'.$this->vid['sticher'].'"><img src="'.$this->getImageUri('stitcher.png').'" style="width:15px;height:15px;" alt="Stitcher link"></a>';
+					$rend .= '<a href="'.$this->vid['sticher'].'">Stitcher</a></div></li>'."\n";
+				}
+				if ($this->vid['podaddict']) {
+					$rend .= '<li><div><a href="'.$this->vid['podaddict'].'"><img src="'.$this->getImageUri('podcast-addict.webp').'" style="width:15px;height:15px;" alt="Spotify link"></a>';
+					$rend .= '<a href="'.$this->vid['podaddict'].'">Podcast Addict</a></div></li>'."\n";
+				}
+			$rend .= '</ul></span>'."\n";
+		}
+
+		$rend .= "</div><!-- end .vlist-act -->\n";
+		$rend .= "</div><!-- end .gcividlistitem -->\n";
+		if ($this->vid['isAudio']) {
+			$rend .= '<div id="gcivl-aplayer-'.$this->vidid.'" class="gcivlaplayer"><div class="player"></div></div>'."\n";
+		}
+		if ($this->vid['transcript']) {
+			$rend .= '<div id="gcivl-transcript-'.$this->vidid.'" class="hidden">'.$this->vid['transcript']."\n</div><!-- end #gcivl-transcript -->\n";
+		}
+		$rend .= "\n";
+		return $rend;
+	}
+	
+	function end_video_list() {
+		return '<div class="gcivl-end-list"></div>'."\n";
+	}
+	
+	function getPopupDialogs() {
+		$rend  = "\n".'<div class="gcivl-vplayer"><div class="player"></div></div>'."\n";
+		$rend .= '<div class="modal video transcript gcivl-transcript">'."\n";
+		$rend .= '<div class="inner">'."\n";
+		$rend .= '<div class="pad">'."\n";
+		$rend .= '<div class="close-btn trans"></div>'."\n";
+		$rend .= '<header><h1>Program Transcript</h1><hr /></header>'."\n";
+		$rend .= '<div class="content"></div><!--end .content-->'."\n";
+		$rend .= '</div><!--end .pad-->'."\n";
+		$rend .= '</div><!--end .inner-->'."\n";
+		$rend .= '</div><!--end .modal.video.transcript-->'."\n";
+		return $rend;
+	}
 
 	// Get the file URL for the player
 	function selectFile($program) {
@@ -592,5 +731,91 @@ class GCIVideo {
 		$uri = plugin_dir_url( __FILE__ )."images/".$image;
 		return $uri;
 	}
+
+	// Trim text on word boundary
+	function html_cut($intext, $max_length) {
+		$tags   = array();
+		$result = "";
+
+		$is_open   = false;
+		$grab_open = false;
+		$is_close  = false;
+		$in_double_quotes = false;
+		$in_single_quotes = false;
+		$tag = "";
+
+		$i = 0;
+		$stripped = 0;
+		$text = strip_tags($intext,['a','br','p','span','div']);
+		$stripped_text = strip_tags($text);
+
+		while ($i < strlen($text) && $stripped < strlen($stripped_text) && $stripped < $max_length) {
+			$symbol  = $text[$i];
+			$result .= $symbol;
+
+			switch ($symbol) {
+			   case '<':
+					$is_open   = true;
+					$grab_open = true;
+					break;
+
+			   case '"':
+				   if ($in_double_quotes)
+					   $in_double_quotes = false;
+				   else
+					   $in_double_quotes = true;
+					break;
+
+				case "'":
+				  if ($in_single_quotes)
+					  $in_single_quotes = false;
+				  else
+					  $in_single_quotes = true;
+					break;
+
+				case '/':
+					if ($is_open && !$in_double_quotes && !$in_single_quotes) {
+						$is_close  = true;
+						$is_open   = false;
+						$grab_open = false;
+					}
+					break;
+
+				case ' ':
+					if ($is_open)
+						$grab_open = false;
+					else
+						$stripped++;
+					break;
+
+				case '>':
+					if ($is_open) {
+						$is_open   = false;
+						$grab_open = false;
+						array_push($tags, $tag);
+						$tag = "";
+					}
+					else if ($is_close) {
+						$is_close = false;
+						array_pop($tags);
+						$tag = "";
+					}
+					break;
+
+				default:
+					if ($grab_open || $is_close)
+						$tag .= $symbol;
+					if (!$is_open && !$is_close)
+						$stripped++;
+			}
+			$i++;
+		}
+		$result = $result . '...';
+		while ($tags)
+			$result .= "</".array_pop($tags).">";
+
+		return $result;
+	}
+
 }
 ?>
