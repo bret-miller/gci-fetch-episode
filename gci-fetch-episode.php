@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.0.0
+Version:           1.0.1
 Tested up to:      6.0.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -187,6 +187,7 @@ class GCIFetchEpisode {
 				'fileCat' => $this->get_video_catabbr($fileid),
 				'fileID' => $fileid,
 				'youtubeID' => get_field('youtube_id',$post),
+				'isTooOld' => false,
 				'isVideo' => get_field('video',$post),
 				'isAudio' => get_field('audio',$post),
 				'widescreen' => get_field('widescreen',$post),
@@ -385,7 +386,10 @@ class GCIVideo {
 					} else {
 						$videoToPlay = $this->selectFile($this->vid['fileCat'] . '/' . $this->vid['fileID']);
 						if ($videoToPlay){
-							if ($part=='playlink') {
+							if (str_ends_with($videoToPlay,'.flv')) {
+								$this->vid['isTooOld'] = true;
+								$rend .= "<p>Video is too old to play online. Consider listening to the audio, or downloading and playing with VLC Media Player.</p>"."\n";
+							} elseif ($part=='playlink') {
 								$rend .= '<div class="vidlink"><p>Watch video: <a href="https://cloud.gci.org/dl/'.$videoToPlay.'">https://cloud.gci.org/dl/'.$videoToPlay."</a></p></div>\n";
 							} else {
 								$videoShortcode = '[video src="https://cloud.gci.org/dl/player/' . $videoToPlay . '" autoplay=0 width='.$this->playerww.' height='.$this->playerhh.']';
@@ -414,13 +418,16 @@ class GCIVideo {
 						$rend .= '<audio class="mejs__player" preload="none" style="width: 100%;" controls="controls">'."\n";
 						$rend .= '<source type="audio/mpeg" src="https://cloud.gci.org/dl/player/' . $videoToPlay . '">'."\n";
 						$rend .= "</audio>\n";
+						if ($this->vid['isTooOld']) {
+							$rend .= "<p>Video is too old to play online. Consider listening to the audio, or downloading and playing with VLC Media Player.</p>\n";
+						}
 						$rend .= "</div><!-- .audio-embed -->\n";
 					}
 				}
 			} elseif ($part=="links") {
 						$rend .= '<div class="video links">'."\n";
-							if (($this->vid['isVideo']) && ($this->vid['isAudio'])) { // watch & listen links only if there are both
-								if ($this->vid['isVideo']) {
+							if (($this->vid['isVideo']) && ($this->vid['isAudio'])&&(!$this->vid['isTooOld'])) { // watch & listen links only if there are both
+								if (($this->vid['isVideo'])) {
 									$rend .= '<div class="link watch"><a href="javascript:;">Watch</a></div>'."\n";
 								}
 								
