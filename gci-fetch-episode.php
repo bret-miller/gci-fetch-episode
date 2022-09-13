@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.0.1
+Version:           1.0.2
 Tested up to:      6.0.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -753,7 +753,7 @@ class GCIVideo {
 
 		$i = 0;
 		$stripped = 0;
-		$text = strip_tags($intext,['a','br','p','span','div']);
+		$text = strip_tags($intext,['a','br','p','span']);
 		$stripped_text = strip_tags($text);
 
 		while ($i < strlen($text) && $stripped < strlen($stripped_text) && $stripped < $max_length) {

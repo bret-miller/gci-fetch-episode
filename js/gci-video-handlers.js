@@ -166,7 +166,9 @@ jQuery(document).ready(function($) {
 		if (lmb.length) {
 			mlh = mlh - parseInt(lmb.height()) - 60;
 		}
-		jQuery('.gcivl-end-list').css('margin-bottom',mlh.toString()+'px');
+		if (mlh>0) {
+			jQuery('.gcivl-end-list').css('margin-bottom',mlh.toString()+'px');
+		}
 	}
 });
 
