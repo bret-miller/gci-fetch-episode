@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.0.2
+Version:           1.0.3
 Tested up to:      6.0.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -347,6 +347,13 @@ class GCIVideo {
 	// Build rendered video block from list of parts:
 	// titleh1,titleh2,intro,player,playlink,links,teaser,textlink,content,printtranscript,modaltranscript
 	function get_rendered_video_block(string $partlist="titleh1,intro,player,links,teaser,content,printtranscript,modaltranscript") {
+		/* Debug code
+		echo "\n\n<!-- ====================================================================================================\n";
+		echo "Part list: $partlist\n";
+		echo "Video array:\n";
+		print_r($this->vid);
+		echo "\n ==================================================================================================== -->\n";
+		// */
 		$rend = "\n"; //start with newline
 		$myparts = explode(",",$partlist);
 		foreach ($myparts as $part) {
@@ -450,7 +457,8 @@ class GCIVideo {
 							$downloadWMVHDFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].$vidSize2.'.wmv';
 							$downloadISOFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.iso';
 	
-							if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']) {
+							if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']
+								|| ($this->vid['rssurl']) || ($this->vid['appleurl']) || ($this->vid['googleurl']) || ($this->vid['spotify']) || ($this->vid['sticher']) || ($this->vid['podaddict']) ) {
 								$rend .= '<div class="link options">Download/Subscribe<div></div>'."\n";
 								$rend .= "<ul>\n";
 									if ($this->vid['mp3Link']) {
