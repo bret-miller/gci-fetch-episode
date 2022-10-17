@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.0.4
+Version:           1.0.5
 Tested up to:      6.0.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -214,18 +214,20 @@ class GCIFetchEpisode {
 			}
 			$cats = get_the_terms($post,'media-categories');
 			$c = 0;
-			foreach ( $cats as $cat ) {
-				$c++;
-				if ($c == 1) {
-					$retobj['catslug']=$cat->slug;
-					$retobj['catname']=$cat->name;
-					$retobj['rssurl'] = get_field('feedburner_url',$cat);
-					$retobj['appleurl'] = get_field('apple_podcast_url',$cat);
-					$retobj['playurl'] = get_field('google_play_url',$cat);
-					$retobj['googleurl'] = get_field('google_podcast_url',$cat);
-					$retobj['spotify'] = get_field('spotify_url',$cat);
-					$retobj['sticher'] = get_field('stitcher_url',$cat);
-					$retobj['podaddict'] = get_field('podcast_addict_url',$cat);
+			if (is_array($cats)) {
+				foreach ( $cats as $cat ) {
+					$c++;
+					if ($c == 1) {
+						$retobj['catslug']=$cat->slug;
+						$retobj['catname']=$cat->name;
+						$retobj['rssurl'] = get_field('feedburner_url',$cat);
+						$retobj['appleurl'] = get_field('apple_podcast_url',$cat);
+						$retobj['playurl'] = get_field('google_play_url',$cat);
+						$retobj['googleurl'] = get_field('google_podcast_url',$cat);
+						$retobj['spotify'] = get_field('spotify_url',$cat);
+						$retobj['sticher'] = get_field('stitcher_url',$cat);
+						$retobj['podaddict'] = get_field('podcast_addict_url',$cat);
+					}
 				}
 			}
 		} else {
