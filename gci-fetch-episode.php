@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.0.5
+Version:           1.0.5.1
 Tested up to:      6.0.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -229,6 +229,16 @@ class GCIFetchEpisode {
 						$retobj['podaddict'] = get_field('podcast_addict_url',$cat);
 					}
 				}
+			} else {
+						$retobj['catslug']='';
+						$retobj['catname']='';
+						$retobj['rssurl'] = '';
+						$retobj['appleurl'] = '';
+						$retobj['playurl'] = '';
+						$retobj['googleurl'] = '';
+						$retobj['spotify'] = '';
+						$retobj['sticher'] = '';
+						$retobj['podaddict'] = '';
 			}
 		} else {
 			$retobj=[
