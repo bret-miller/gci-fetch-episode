@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.0.5.2
+Version:           1.0.5.3
 Tested up to:      6.0.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -502,8 +502,8 @@ class GCIVideo {
 										$rend .= '<a href="'.$this->vid['rssurl'].'">RSS Feed</a></div></li>'."\n";
 									}
 									if ($this->vid['appleurl']) {
-										$rend .= '<li><div><a href="'.$appleurl.'"><i class="fas fa-podcast"></i></a> ';
-										$rend .= '<a href="'.$appleurl.'">Apple Podcast</a></div></li>'."\n";
+										$rend .= '<li><div><a href="'.$this->vid['appleurl'].'"><i class="fas fa-podcast"></i></a> ';
+										$rend .= '<a href="'.$this->vid['appleurl'].'">Apple Podcast</a></div></li>'."\n";
 									}
 								/*	if ($this->vid['playurl']) {
 										$rend .= '<li><div><a href="'.$this->vid['playurl'].'"><img src="'.$this->getImageUri('google-play.png').'" style="width:15px;height:15px;" alt="Google Podcast link"></a>';
