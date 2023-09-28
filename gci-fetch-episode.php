@@ -3,8 +3,8 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.0.5.3
-Tested up to:      6.0.-
+Version:           1.0.6.0
+Tested up to:      6.3.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
@@ -316,6 +316,7 @@ class GCIVideo {
 		$this->playerhh=547;
 		$this->invidblock = false;
 		$this->vidid = $gcivideo_id;
+		$this->xtratext = '';
 		wp_enqueue_script('jquery-ui-core','',array('jquery'));
 		wp_enqueue_script('jquery-ui-dialog','',array('jquery-ui-core'));
 		wp_enqueue_style('jquery-ui-smoothness','https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.min.css');
@@ -357,7 +358,7 @@ class GCIVideo {
 	}
 	
 	// Build rendered video block from list of parts:
-	// titleh1,titleh2,intro,player,playlink,links,teaser,textlink,content,printtranscript,modaltranscript
+	// titleh1,titleh2,intro,player,playlink,xtratext,links,teaser,textlink,content,printtranscript,modaltranscript
 	function get_rendered_video_block(string $partlist="titleh1,intro,player,links,teaser,content,printtranscript,modaltranscript") {
 		/* Debug code
 		echo "\n\n<!-- ====================================================================================================\n";
@@ -443,6 +444,8 @@ class GCIVideo {
 						$rend .= "</div><!-- .audio-embed -->\n";
 					}
 				}
+			} elseif ($part=="xtratext") {
+				$rend .= '<div class="video xtratext">'.$this->xtratext."</div>\n";
 			} elseif ($part=="links") {
 						$rend .= '<div class="video links">'."\n";
 							if (($this->vid['isVideo']) && ($this->vid['isAudio'])&&(!$this->vid['isTooOld'])) { // watch & listen links only if there are both
