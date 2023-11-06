@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.0.7.0
+Version:           1.1.0.0
 Tested up to:      6.3.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -132,24 +132,29 @@ class GCIFetchEpisode {
 				'error'=>'Missing "id" parameter.'
 				];
 		} elseif ($siteurl) {
-			$url = $siteurl.'/wp-admin/admin-ajax.php?action=fetchlocalepisode&id='.$id;
-			//echo $url."\n";
-			$ch = curl_init();
-			curl_setopt($ch,CURLOPT_RETURNTRANSFER,1); // return as string content
-			curl_setopt($ch,CURLOPT_CONNECTTIMEOUT,5); // 5 second retry
-			curl_setopt($ch,CURLOPT_PORT, 443); // always https
-			curl_setopt($ch,CURLOPT_SSL_VERIFYPEER,0); // don't worry about the certificate validity
-			curl_setopt($ch,CURLOPT_SSL_VERIFYHOST,2); // but make sure the host name matches
-			curl_setopt($ch,CURLOPT_URL,$url);
-			$retobj = json_decode(curl_exec($ch));
-			//echo 'Response code '.curl_getinfo($ch,CURLINFO_RESPONSE_CODE)."\n";
-			//echo 'Error: '.curl_errno($ch)."\n";
-			//echo curl_error($ch)."\n";
-			//$retobj['url']=$url;
-			//$retobj['curlcode']=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
-			//$retobj['curlerrn']=curl_errno($ch);
-			//$retobj['curlerrm']=curl_error($ch);
-			curl_close($ch);
+			$cachekey = 'gci-fetch-episodie-'.$site.'-'.$id;
+			$retobj = wp_cache_get($cachekey,'gci-fetch-episode');
+			if (!$retobj) {
+				$url = $siteurl.'/wp-admin/admin-ajax.php?action=fetchlocalepisode&id='.$id;
+				//echo $url."\n";
+				$ch = curl_init();
+				curl_setopt($ch,CURLOPT_RETURNTRANSFER,1); // return as string content
+				curl_setopt($ch,CURLOPT_CONNECTTIMEOUT,5); // 5 second retry
+				curl_setopt($ch,CURLOPT_PORT, 443); // always https
+				curl_setopt($ch,CURLOPT_SSL_VERIFYPEER,0); // don't worry about the certificate validity
+				curl_setopt($ch,CURLOPT_SSL_VERIFYHOST,2); // but make sure the host name matches
+				curl_setopt($ch,CURLOPT_URL,$url);
+				$retobj = json_decode(curl_exec($ch));
+				//echo 'Response code '.curl_getinfo($ch,CURLINFO_RESPONSE_CODE)."\n";
+				//echo 'Error: '.curl_errno($ch)."\n";
+				//echo curl_error($ch)."\n";
+				//$retobj['url']=$url;
+				//$retobj['curlcode']=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);
+				//$retobj['curlerrn']=curl_errno($ch);
+				//$retobj['curlerrm']=curl_error($ch);
+				curl_close($ch);
+				wp_cache_set($cachekey,$retobj,'',86400);
+			}
 		}
 		return (array)$retobj;
 	}
@@ -157,19 +162,24 @@ class GCIFetchEpisode {
 	// ================================================================================
 	// Get a post object from id whether published or not
 	function get_post($id) {
-		$qp = [
-			'post_status'=>array('publish','future','pending','draft'),
-			'posts_per_page'=>1,
-			'post_type'=>'any',
-			'p'=>$id
-		];
-		$wq = new WP_Query($qp);
-		//print_r($wq->query_vars);
-		if ($wq->found_posts > 0) {
-			$post = $wq->posts[0];
-		} else {
-			$post = new stdclass();
-			$post->error = print_r($wq->query,true);
+		$cachekey = 'gci-fetch-episodie-post-'.$id;
+		$post = wp_cache_get($cachekey,'');
+		if (!$post) {
+			$qp = [
+				'post_status'=>array('publish','future','pending','draft'),
+				'posts_per_page'=>1,
+				'post_type'=>'any',
+				'p'=>$id
+			];
+			$wq = new WP_Query($qp);
+			//print_r($wq->query_vars);
+			if ($wq->found_posts > 0) {
+				$post = $wq->posts[0];
+			} else {
+				$post = new stdclass();
+				$post->error = print_r($wq->query,true);
+			}
+			wp_cache_set($cachekey,$post,'',86400);
 		}
 		return $post;
 	}
@@ -303,6 +313,7 @@ class GCIVideo {
 	private $playerhh;
 	private $invidblock;
 	private $vidid;
+	public $xtratext;
 
 	function __construct() {
 		global $gcivideo_id;
