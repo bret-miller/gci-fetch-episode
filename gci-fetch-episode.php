@@ -3,8 +3,8 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.1.0.0
-Tested up to:      6.3.-
+Version:           1.2.0.0
+Tested up to:      6.4.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
@@ -162,7 +162,7 @@ class GCIFetchEpisode {
 	// ================================================================================
 	// Get a post object from id whether published or not
 	function get_post($id) {
-		$cachekey = 'gci-fetch-episodie-post-'.$id;
+		$cachekey = 'gci-fetch-episode-post-'.$id;
 		$post = wp_cache_get($cachekey,'');
 		if (!$post) {
 			$qp = [
@@ -860,5 +860,46 @@ class GCIVideo {
 		return $result;
 	}
 
+}
+
+
+// ================================================================================
+// Shortcode to insert video item in page.
+add_action('init','gci_fetch_episode_init_shortcodes');
+function gci_fetch_episode_init_shortcodes() {
+	add_shortcode('gcivideo','gci_fetch_episode_gcivideo_shortcode');
+}
+function gci_fetch_episode_gcivideo_shortcode($atts) {
+	global $gcivideo_shortcode_dialog_rendered;
+	$attr = shortcode_atts(['id' => 'invalid', 'site' => 'this'], $atts);
+	$siteid = $attr['site'];
+	$sitelist = ['this', 'gci', 'resources', 'archive', 'equipper', 'update'];
+	$rval = '*** Invalid site parameter ***';
+	if (strlen($siteid) > 9) {
+		$siteid = 'invalid';
+	} else if (!in_array($siteid,$sitelist)) {
+		$siteid = 'invalid';
+	}
+	if (($siteid != 'invalid') && (array_key_exists('id', $attr))) {
+		$rval = '*** Invalid video id specified ***';
+		$vidid = $attr['id'];
+		$rval .= '<br />id is present in array, value is '.$vidid;
+		if (is_numeric($vidid)) {
+			$rval .= '<br />id is numeric';
+			$vidid = intval($vidid);
+			$gv = new GCIVideo();
+			if ($siteid == 'this') {
+				$gv->load_video($vidid);
+			} else {
+				$gv->fetch_video($siteid, $vidid);
+			}
+			$rval = $gv->get_rendered_list_item();
+			if (!$gcivideo_shortcode_dialog_rendered) {
+				$gcivideo_shortcode_dialog_rendered = 1;
+				$rval .= "\n" . $gv->getPopupDialogs();
+			}
+		}
+	}
+	return $rval;
 }
 ?>
