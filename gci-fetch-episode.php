@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.2.0.0
+Version:           1.2.1.0
 Tested up to:      6.4.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -617,7 +617,7 @@ class GCIVideo {
 	}
 	
 	// Build rendered video list item (used in category pages)
-	function get_rendered_list_item() {
+	function get_rendered_list_item($opts=['episode'=>1]) {
 		$rend = "\n".'<div class="gcividlistitem" data-vid="'.$this->vidid.'"><div>'."\n";; 
 		if ($this->vid['videoimg']) {
 			$rend .= '    <div class="image" style="background-image:url(\''.$this->vid['videoimg'].'\')"> </div>'."\n";
@@ -653,7 +653,7 @@ class GCIVideo {
 		if ($this->vid['transcript']) {
 			$rend .= '    <span class="btn small"><a href="javascript:" onclick="gciVidRead(\''.$this->vidid.'\');" title="Read Transcript"><i class="fas fa-file-alt"></i><span> Read</span></a></span>'."\n";
 		}
-		if ($this->vid['url']) {
+		if (($opts['episode'])&&($this->vid['url'])) {
 			$rend .= '    <span class="btn small"><a href="'.$this->vid['url'].'" title="Go to episode page"><i class="fas fa-link"></i><span> Episode</span></a></span>'."\n";
 		}
 		if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']) {
@@ -871,7 +871,7 @@ function gci_fetch_episode_init_shortcodes() {
 }
 function gci_fetch_episode_gcivideo_shortcode($atts) {
 	global $gcivideo_shortcode_dialog_rendered;
-	$attr = shortcode_atts(['id' => 'invalid', 'site' => 'this'], $atts);
+	$attr = shortcode_atts(['id' => 'invalid', 'site' => 'this', 'episode' => 'on'], $atts);
 	$siteid = $attr['site'];
 	$sitelist = ['this', 'gci', 'resources', 'archive', 'equipper', 'update'];
 	$rval = '*** Invalid site parameter ***';
@@ -893,7 +893,12 @@ function gci_fetch_episode_gcivideo_shortcode($atts) {
 			} else {
 				$gv->fetch_video($siteid, $vidid);
 			}
-			$rval = $gv->get_rendered_list_item();
+			$opts = ['episode' => 1];
+			$attr['episode'] = strtolower($attr['episode']);
+			if (in_array($attr['episode'],['0','false','off','no'])) {
+				$opts['episode'] = 0;
+			}
+			$rval = $gv->get_rendered_list_item($opts);
 			if (!$gcivideo_shortcode_dialog_rendered) {
 				$gcivideo_shortcode_dialog_rendered = 1;
 				$rval .= "\n" . $gv->getPopupDialogs();
