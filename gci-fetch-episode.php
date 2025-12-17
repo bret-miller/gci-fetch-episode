@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.2.4.0
+Version:           1.2.6.0
 Tested up to:      6.4.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -204,6 +204,7 @@ class GCIFetchEpisode {
 				'mp3Link' => get_field('mp3_link',$post),
 				'mp4Link' => get_field('mp4_link',$post),
 				'mp4LoRes' => get_field('mp4_lores_link',$post),
+				'mp4EngSub' => get_field('mp4_eng_subtitles',$post),
 				'wmvVodLink' => get_field('wmv_vodcast_link',$post),
 				'wmvHRLink' => get_field('wmv_hi_res_link',$post),
 				'isoLink' => get_field('iso_dvd_image_link',$post),
@@ -225,7 +226,7 @@ class GCIFetchEpisode {
 			} else {
 				$vidimg = false;
 				if ($retobj['youtubeID']) {
-					$vidjson = file_get_contents('https://www.youtube.com/oembed?url=http://www.youtube.com/watch?v='.$this->vid['youtubeID'].'&format=json');
+					$vidjson = file_get_contents('https://www.youtube.com/oembed?url=http://www.youtube.com/watch?v='.$retobj['youtubeID'].'&format=json');
 					if ($vidjson) {
 						$vidinfo = json_decode($vidjson,true);
 						$vidimg = $vidinfo['thumbnail_url'];
@@ -450,7 +451,7 @@ class GCIVideo {
 						}
 					}
 				} else {
-					$rend .= "<p>Video unavailable (video not checked).</p>"."\n";
+					//$rend .= "<p>Video unavailable (video not checked).</p>"."\n";
 				}
 				$rend .= "</div><!-- .video-embed -->\n";
 				if ($this->vid['isAudio']) {
@@ -488,6 +489,7 @@ class GCIVideo {
 							$downloadMP3File = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.mp3';
 							$downloadMP4File = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.mp4';
 							$downloadMP4LoRes= 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'-LR.mp4';
+							$downloadMP4EngSub= 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'-ENGSUB.mp4';
 							$vidSize = '-480';
 							$vidSize2 = '-640';
 							$w = '';
@@ -500,7 +502,8 @@ class GCIVideo {
 							$downloadWMVHDFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].$vidSize2.'.wmv';
 							$downloadISOFile = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.iso';
 	
-							if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']
+							if ($this->vid['isVideo'] || $this->vid['isAudio']) {
+							if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['mp4EngSub'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']
 								|| ($this->vid['rssurl']) || ($this->vid['appleurl']) || ($this->vid['googleurl']) || ($this->vid['spotify']) || ($this->vid['sticher']) || ($this->vid['podaddict']) ) {
 								$rend .= '<div class="link options">Download/Subscribe<div></div>'."\n";
 								$rend .= "<ul>\n";
@@ -512,6 +515,9 @@ class GCIVideo {
 									}
 									if ($this->vid['mp4LoRes']) {
 										$rend .= '<li><div><a href="'.$downloadMP4LoRes.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4LoRes.'">Low Res Video</a></div></li>'."\n";
+									}
+									if ($this->vid['mp4EngSub']) {
+										$rend .= '<li><div><a href="'.$downloadEngSub.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadEngSub.'">Video with English Subtitles</a></div></li>'."\n";
 									}
 									if ($this->vid['wmvVodLink']) {
 										$rend .= '<li><a href="'.$downloadWMVFile.'">WMV - Vodcast</a></li>'."\n";
@@ -558,6 +564,7 @@ class GCIVideo {
 									}
 								$rend .= '</ul>'."\n";
 								$rend .= '</div><!-- .link.options -->'."\n";
+							}
 							}
 							if ($this->vid['transcript']) {
 								$rend .= '<div class="link transcript">Program Transcript +</div>'."\n";
@@ -679,11 +686,12 @@ class GCIVideo {
 		if (($opts['episode'])&&($this->vid['url'])) {
 			$rend .= '    <span class="btn small"><a href="'.$this->vid['url'].'" title="Go to episode page"><i class="fas fa-link"></i><span> Episode</span></a></span>'."\n";
 		}
-		if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']) {
+		if ($this->vid['mp3Link'] || $this->vid['mp4Link'] || $this->vid['mp4LoRes'] || $this->vid['mp4EngSub'] || $this->vid['wmvVodLink'] || $this->vid['wmvHRLink'] || $this->vid['isoLink'] || $this->vid['downloadYouTube']) {
 			$rend .= '    <span class="btn small download"><a href="javascript:" title="Download options" class="vlistdl" onclick="gciVidToggleDownload(\''.$this->vidid.'\')"><i class="fas fa-file-arrow-down"></i><span> Download</span></a>'."\n";
 			$downloadMP3File = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.mp3';
 			$downloadMP4File = 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'.mp4';
 			$downloadMP4LoRes= 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'-LR.mp4';
+			$downloadMP4EngSub= 'https://cloud.gci.org/dl/'.$this->vid['fileCat'].'/'.$this->vid['fileID'].'-ENGSUB.mp4';
 			$vidSize = '-480';
 			$vidSize2 = '-640';
 			$w = '';
@@ -705,6 +713,9 @@ class GCIVideo {
 				}
 				if ($this->vid['mp4LoRes']) {
 					$rend .= '<li><div><a href="'.$downloadMP4LoRes.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4LoRes.'">Low Res Video</a></div></li>'."\n";
+				}
+				if ($this->vid['mp4EngSub']) {
+					$rend .= '<li><div><a href="'.$downloadEngSub.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadEngSub.'">Video with English Subtitles</a></div></li>'."\n";
 				}
 				if ($this->vid['wmvVodLink']) {
 					$rend .= '<li><a href="'.$downloadWMVFile.'">WMV - Vodcast</a></li>'."\n";
