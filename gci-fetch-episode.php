@@ -3,7 +3,7 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.2.6.0
+Version:           1.2.6.1
 Tested up to:      6.4.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
@@ -517,7 +517,7 @@ class GCIVideo {
 										$rend .= '<li><div><a href="'.$downloadMP4LoRes.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4LoRes.'">Low Res Video</a></div></li>'."\n";
 									}
 									if ($this->vid['mp4EngSub']) {
-										$rend .= '<li><div><a href="'.$downloadEngSub.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadEngSub.'">Video with English Subtitles</a></div></li>'."\n";
+										$rend .= '<li><div><a href="'.$downloadMP4EngSub.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4EngSub.'">Video with English Subtitles</a></div></li>'."\n";
 									}
 									if ($this->vid['wmvVodLink']) {
 										$rend .= '<li><a href="'.$downloadWMVFile.'">WMV - Vodcast</a></li>'."\n";
@@ -715,7 +715,7 @@ class GCIVideo {
 					$rend .= '<li><div><a href="'.$downloadMP4LoRes.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4LoRes.'">Low Res Video</a></div></li>'."\n";
 				}
 				if ($this->vid['mp4EngSub']) {
-					$rend .= '<li><div><a href="'.$downloadEngSub.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadEngSub.'">Video with English Subtitles</a></div></li>'."\n";
+					$rend .= '<li><div><a href="'.$downloadMP4EngSub.'"><i class="fas fa-file-video"></i></a> <a href="'.$downloadMP4EngSub.'">Video with English Subtitles</a></div></li>'."\n";
 				}
 				if ($this->vid['wmvVodLink']) {
 					$rend .= '<li><a href="'.$downloadWMVFile.'">WMV - Vodcast</a></li>'."\n";
