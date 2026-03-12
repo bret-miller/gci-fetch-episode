@@ -197,7 +197,7 @@ function gciAudPlay(vid,vfile) {
 }
 
 // Play video
-function gciVidPlay(vid,vYTid) {
+function gciVidPlay(vid,vfile) {
 	if (gciActivePlayer) {
 		gciActivePlayer.pause();
 	}
@@ -245,13 +245,21 @@ function gciVidPlay(vid,vYTid) {
 		ifh=maxh;
 		ifw=Math.floor(maxh/9*16);
 	}
-	var playercode = '<video src="https://www.youtube.com/watch?v='+vYTid+'" style="width:'+ifw+'px;height:'+ifh+'px;" height="'+ifh+'" width="'+ifw+'"></video>';
+	var playercode = '';
+	if (vfile.substring(0,5) == 'https') {
+		vidurl = vfile;
+		vidrend = ['html5','native_dash'];
+	} else {
+		vidurl = 'https://www.youtube.com/watch?v='+vfile;
+		vidrend = ['youtube_iframe'];
+	}
+	playercode = '<video src="'+vidurl+'" style="width:'+ifw+'px;height:'+ifh+'px;" height="'+ifh+'" width="'+ifw+'"></video>';
 	jQuery('.gcivl-vplayer .player').html(playercode);
 	var playeropt = {
 		videoWidth: ifw,
 		videoHeight: ifh,
 		iconSprite: '/images/mejs-controls.svg',
-		renderers: ['youtube_iframe'],
+		renderers: vidrend,
 		success: function(mediaElement, originalNode, instance) {
 			gciActivePlayer=instance;
 			instance.play();

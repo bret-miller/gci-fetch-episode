@@ -3,11 +3,13 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.2.6.1
+Version:           1.2.7.0
 Tested up to:      6.4.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
+
+define('gci-fetch-epiosde-version', '1.2.7.0');
 
 // ================================================================================
 // Add post ID to edit page
@@ -351,8 +353,8 @@ class GCIVideo {
 		wp_enqueue_style('jquery-ui-smoothness','https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.min.css');
 		wp_enqueue_script( 'wp-mediaelement',NULL,NULL,NULL,true );
 		wp_enqueue_style( 'wp-mediaelement' );
-		wp_enqueue_style('gci-mediaelement',plugin_dir_url( __FILE__ ).'style.css',array('wp-mediaelement'));
-		wp_enqueue_script('gci-video-handlers',plugin_dir_url( __FILE__ ).'js/gci-video-handlers.js',array('jquery'),NULL,true);
+		wp_enqueue_style('gci-mediaelement',plugin_dir_url( __FILE__ ).'style.css',array('wp-mediaelement'),constant('gci-fetch-epiosde-version'));
+		wp_enqueue_script('gci-video-handlers',plugin_dir_url( __FILE__ ).'js/gci-video-handlers.js',array('jquery'),constant('gci-fetch-epiosde-version'),true);
 	}
 	
 	// Load video array from post ID or WP_POST object
@@ -674,7 +676,12 @@ class GCIVideo {
 		$rend .= "</div>\n";
 		$rend .= '<div class="vlist-act">'."\n";
 		if ($this->vid['isVideo']) {
-			$rend .= '    <span class="btn small"><a href="javascript:" onclick="gciVidPlay(\''.$this->vidid.'\',\''.$this->vid['youtubeID'].'\');" title="Watch video"><i class="fas fa-video"></i><span> Watch</span></a></span>'."\n";
+			if ($this->vid['youtubeID']) {
+				$videoToPlay = $this->vid['youtubeID'];
+			} else {
+				$videoToPlay = 'https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp4';
+			}
+			$rend .= '    <span class="btn small"><a href="javascript:" onclick="gciVidPlay(\''.$this->vidid.'\',\''.$videoToPlay.'\');" title="Watch video"><i class="fas fa-video"></i><span> Watch</span></a></span>'."\n";
 		}
 		if ($this->vid['isAudio']) {
 			$audioToPlay = 'https://cloud.gci.org/dl/player/' . $this->vid['fileCat'] . '/' . $this->vid['fileID'] . '.mp3';

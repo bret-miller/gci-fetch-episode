@@ -73,5 +73,6 @@
 .vlist-act ul > li > div {display:block; padding:2px 12px;}
 .vlist-act .btn ul > li > div > a {display:inline; padding:0 6px 0 0; font-size:revert; }
 .gcivlaplayer { display:none; position:relative; top:-10px; margin-bottom:15px; }
+div.gcivl-transcript { display:none; }
 div.gcivl-transcript .inner { margin:0; }
 div.gcivl-end-list { clear:both; margin-bottom:130px; }
