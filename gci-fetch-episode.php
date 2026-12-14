@@ -3,13 +3,13 @@
 Plugin Name:       GCI Media Fetch & Render Content
 Plugin URI:        https://github.com/bret-miller/gci-fetch-episode
 Description:       Fetch audio/video/podcast episode and channel information; render video player content
-Version:           1.2.8.1
+Version:           1.2.8.2
 Tested up to:      6.4.-
 Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
 
-define('gci-fetch-epiosde-version', '1.2.8.1');
+define('gci-fetch-epiosde-version', '1.2.8.2');
 
 // ================================================================================
 // Add post ID to edit page
@@ -228,32 +228,59 @@ class GCIFetchEpisode {
 			} else {
 				$apikey = 'AIzaSyB_q8gwjfsaup8O5dHQYJK4aNhtctHqZxw'; // YouTube Data API authorization key.
 				$vidimg = false;
+				$vidjson= false;
+				$vidinfo= false;
+				$vidthumbs = false;
 				if ($retobj['youtubeID']) {
 					// Use YouTube Data API to get the video snippet.
 					$vidjson = file_get_contents('https://www.googleapis.com/youtube/v3/videos?part=snippet&id='.$retobj['youtubeID'].'&key='.$apikey);
 					if ($vidjson) {
 						$vidinfo = json_decode($vidjson,true);
-						if ($vidinfo) {
-							if (array_key_exists('thumbnails',$vidinfo)) {
-								$vidthumbs = $vidinfo['thumbnails'];
-								if ($vidthumbs) {
-									if (array_key_exists('maxres',$vidthumbs)) {
-										$vidimg = $vidthumbs['maxres']['url'];
-									} else if (array_key_exists('high',$vidthumbs)) {
-										$vidimg = $vidthumbs['high']['url'];
-									} else if (array_key_exists('default',$vidthumbs)) {
-										$vidimg = $vidthumbs['default']['url'];
+						if (array_key_exists('items',$vidinfo)) {
+							$vitems = $vidinfo['items'];
+							if ($vitems) {
+								if (array_key_exists('0',$vitems)) {
+									$vitem = $vitems[0];
+									if ($vitem) {
+										if (array_key_exists('snippet',$vitem)) {
+											$vsnip = $vitem['snippet'];
+											if (array_key_exists('thumbnails',$vsnip)) {
+												$vidthumbs = $vsnip['thumbnails'];
+												if ($vidthumbs) {
+													if (array_key_exists('maxres',$vidthumbs)) {
+														$vidimg = $vidthumbs['maxres']['url'];
+													} else if (array_key_exists('high',$vidthumbs)) {
+														$vidimg = $vidthumbs['high']['url'];
+													} else if (array_key_exists('default',$vidthumbs)) {
+														$vidimg = $vidthumbs['default']['url'];
+													}
+												}
+											}
+										}
 									}
 								}
 							}
 						}
-					} 
+					}
+					
+
+		/* Debug code
+		$f = fopen("/home/gciwww/logs/! gci-fetch-episode.log", "a");
+        fwrite($f,"\n--------------------------------------------------------------------------------\n");
+		fwrite($f,"vidinfo:\n".print_r($vidinfo,true)."\n\n");
+		fwrite($f,"vitems:\n".print_r($vitems,true)."\n\n");
+		fwrite($f,"vitem:\n".print_r($vitem,true)."\n\n");
+		fwrite($f,"vsnip:\n".print_r($vsnip,true)."\n\n");
+		fwrite($f,"vidthumbs:\n".print_r($vidthumbs,true)."\n");
+        fwrite($f,"--------------------------------------------------------------------------------\n");
+        fclose($f);
+		// */
 					if (!$vidimg) {
 						// Fallback to the YouTube Embed API if no snippet.
 						$vidjson = file_get_contents('https://www.youtube.com/oembed?url=http://www.youtube.com/watch?v='.$retobj['youtubeID'].'&format=json');
-						if ($vidjson) {
-							$vidinfo = json_decode($vidjson,true);
-							$vidimg = $vidinfo['thumbnail_url'];
+						if ($vidembj) {
+							$videmb = json_decode($vidembj,true);
+							$vidimg = $videmb['thumbnail_url'];
 						} else {
 							// Fallback to manual URL building.
 							$vidimg='https://img.youtube.com/vi/'.$retobj['youtubeID'].'/maxresdefault.jpg';
@@ -301,12 +328,7 @@ class GCIFetchEpisode {
 				'error'=>'Missing post parameter.'
 				];
 		}
-		/* Debug code
-		echo "\n\n<!-- ====================================================================================================\n";
-		echo "Video array:\n";
-		print_r($retobj);
-		echo "\n ==================================================================================================== -->\n";
-		// */
+
 		return $retobj;
 	}
 	
