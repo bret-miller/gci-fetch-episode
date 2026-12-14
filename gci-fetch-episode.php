@@ -9,7 +9,7 @@ Author:            Bret Miller, Grace Communion International
 GitHub Plugin URI: bret-miller/gci-fetch-episode
 */
 
-define('gci-fetch-epiosde-version', '1.2.7.1');
+define('gci-fetch-epiosde-version', '1.2.8.0');
 
 // ================================================================================
 // Add post ID to edit page
@@ -226,14 +226,41 @@ class GCIFetchEpisode {
 			if ($videoimg) {
 				$retobj['videoimg'] = $videoimg['url'];
 			} else {
+				$apikey = 'AIzaSyB_q8gwjfsaup8O5dHQYJK4aNhtctHqZxw'; // YouTube Data API authorization key.
 				$vidimg = false;
 				if ($retobj['youtubeID']) {
-					$vidjson = file_get_contents('https://www.youtube.com/oembed?url=http://www.youtube.com/watch?v='.$retobj['youtubeID'].'&format=json');
+					// Use YouTube Data API to get the video snippet.
+					$vidjson = file_get_contents('https://www.googleapis.com/youtube/v3/videos?part=snippet&id='.$retobj['youtubeID'].'&key='.$apikey);
 					if ($vidjson) {
 						$vidinfo = json_decode($vidjson,true);
-						$vidimg = $vidinfo['thumbnail_url'];
-					} else {
-						$vidimg='https://img.youtube.com/vi/'.$retobj['youtubeID'].'/maxresdefault.jpg';
+						if ($vidinfo) {
+							if (array_key_exists('thumbnails',$vidinfo)) {
+								$vidthumbs = $vidinfo['thumbnails'];
+								if ($vidthumbs) {
+									if (array_key_exists('maxres',$vidthumbs)) {
+										$vidimg = $vidthumbs['maxres']['url'];
+									} else if (array_key_exists('high',$vidthumbs)) {
+										$vidimg = $vidthumbs['high']['url'];
+									} else if (array_key_exists('default',$vidthumbs)) {
+										$vidimg = $vidthumbs['default']['url'];
+									}
+								}
+							}
+						}
+					} 
+					if (!$vidimg) {
+						// Fallback to the YouTube Embed API if no snippet.
+						$vidjson = file_get_contents('https://www.youtube.com/oembed?url=http://www.youtube.com/watch?v='.$retobj['youtubeID'].'&format=json');
+						if ($vidjson) {
+							$vidinfo = json_decode($vidjson,true);
+							$vidimg = $vidinfo['thumbnail_url'];
+						} else {
+							// Fallback to manual URL building.
+							$vidimg='https://img.youtube.com/vi/'.$retobj['youtubeID'].'/maxresdefault.jpg';
+							if (!file_get_contents($vidimg)) {
+								$vidimg='https://i.ytimg.com/vi/'.$retobj['youtubeID'].'/hqdefault.jpg';
+							}
+						}
 					}
 				}
 				if ($vidimg) {
